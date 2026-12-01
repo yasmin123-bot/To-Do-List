@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,SOFT,WONK,wght@0,9..144,0..100,0..1,600..800;1,9..144,0..100,0..1,600..800&display=swap');
 
 :root {
   color-scheme: light;
@@ -13,6 +13,7 @@
   --green-pale: #edf2e9;
   --clay: #b9684c;
   --serif: 'DM Serif Display', Georgia, serif;
+  --display: 'Fraunces', Georgia, serif;
   --sans: 'DM Sans', 'Helvetica Neue', sans-serif;
   --radius-large: 24px;
   --radius-medium: 15px;
@@ -57,7 +58,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 
 .intro { display: grid; grid-template-columns: 1.2fr 0.8fr; align-items: end; gap: 48px; padding: 57px 0 43px; }
 .eyebrow { margin: 0 0 15px; color: var(--green); }
-.intro h1 { margin: 0; font-family: var(--serif); font-size: clamp(43px, 5vw, 62px); font-weight: 400; letter-spacing: -1.5px; line-height: 1.02; text-wrap: balance; }
+.intro h1 { margin: 0; font-family: var(--display); font-size: clamp(43px, 5vw, 62px); font-weight: 700; font-variation-settings: "SOFT" 50, "WONK" 1; letter-spacing: -1.7px; line-height: 1.02; text-wrap: balance; }
 .intro h1 span { color: var(--green); font-style: italic; }
 .intro__description { max-width: 410px; margin: 19px 0 0; color: var(--muted); font-size: 15px; line-height: 1.7; text-wrap: pretty; }
 .daily-note { align-self: end; padding: 20px 22px 18px; border: 1px solid #e7e8dc; border-radius: var(--radius-medium); background: rgb(255 254 250 / 72%); }
