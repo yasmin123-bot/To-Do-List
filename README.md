@@ -11,6 +11,7 @@ A focused, responsive task list for planning the day one step at a time. Daymark
 - Use the interface on desktop and mobile, with keyboard and screen-reader support.
 - Respect reduced-motion preferences and provide clear empty states.
 - Keep the supplied “NOTED” sticker visible as a small floating element while scrolling.
+- Show the supplied mascot image as the logo and on a welcome screen before the task list.
 
 ## Run locally
 
@@ -29,8 +30,8 @@ Then visit <http://localhost:8000>.
 | `index.html` | Semantic page structure and metadata |
 | `style.css` | Responsive styles and design tokens |
 | `script.js` | Task interactions, filtering, progress, and persistence |
-| `favicon.svg` | Browser tab icon |
 | `assets/noted-sticker.jpeg` | Supplied floating sticker image |
+| `assets/todo-logo.jpeg` | Supplied mascot used as the header logo, browser icon, and welcome illustration |
 
 ## Data and privacy
 

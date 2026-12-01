@@ -29,6 +29,7 @@
 }
 
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 
 body {
   min-width: 320px;
@@ -47,19 +48,33 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 .page-shell { width: min(100% - 64px, 1060px); margin: 0 auto; }
-.topbar { height: 88px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgb(67 74 60 / 10%); }
+.topbar { position: sticky; top: 0; z-index: 20; height: 88px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgb(67 74 60 / 10%); background: rgb(246 245 239 / 94%); backdrop-filter: blur(14px); }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
-.brand__mark { display: grid; width: 34px; height: 34px; place-items: center; color: var(--green); }
-.brand__mark svg { width: 32px; height: 32px; }
+.brand__logo { display: block; width: 44px; height: 44px; object-fit: cover; border: 1px solid rgb(62 53 64 / 12%); border-radius: 12px; box-shadow: 0 3px 9px rgb(32 42 35 / 8%); }
 .brand__name { font-size: 20px; font-weight: 700; letter-spacing: -1.1px; }
 .topbar__note, .eyebrow, .daily-note__label, .page-footer { font-size: 10px; font-weight: 700; letter-spacing: 1.15px; }
 .topbar__note { display: flex; align-items: center; gap: 9px; color: var(--muted); }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #829c72; box-shadow: 0 0 0 4px rgb(130 156 114 / 13%); }
 
+.welcome { min-height: calc(100svh - 88px); display: grid; grid-template-columns: 1.05fr .95fr; grid-template-rows: 1fr auto; align-items: center; gap: 28px 44px; padding: 34px 0 20px; }
+.welcome__copy { grid-column: 1; grid-row: 1; }
+.welcome__copy .eyebrow { margin-bottom: 18px; }
+.welcome h1 { margin: 0; font-family: var(--display); font-size: clamp(48px, 6.2vw, 78px); font-weight: 700; font-variation-settings: "SOFT" 50, "WONK" 1; letter-spacing: -2px; line-height: .99; text-wrap: balance; }
+.welcome h1 span { color: var(--green); font-style: italic; }
+.welcome__description { max-width: 390px; margin: 21px 0 24px; color: var(--muted); font-size: 15px; line-height: 1.75; text-wrap: pretty; }
+.welcome__cta { display: inline-flex; min-height: 47px; align-items: center; gap: 13px; padding: 0 17px; border-radius: 10px; background: var(--green); color: white; font-size: 13px; font-weight: 600; text-decoration: none; box-shadow: 0 7px 18px rgb(49 91 67 / 15%); transition: background 160ms ease, transform 160ms ease; }
+.welcome__cta:hover { background: var(--green-dark); transform: translateY(-2px); }
+.welcome__cta svg { width: 18px; height: 18px; }
+.welcome__art { grid-column: 2; grid-row: 1; width: min(100%, 398px); margin: 0 auto; transform: rotate(1deg); }
+.welcome__art img { display: block; width: 100%; height: auto; border: 5px solid rgb(255 255 255 / 82%); border-radius: 28px; box-shadow: 0 22px 48px rgb(51 40 51 / 16%), 0 2px 8px rgb(51 40 51 / 6%); }
+.welcome__art figcaption { margin-top: 13px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: 1.15px; text-align: center; }
+.scroll-cue { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; flex-direction: column; gap: 6px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: 1.15px; text-decoration: none; }
+.scroll-cue__arrow { display: grid; width: 25px; height: 25px; place-items: center; border: 1px solid #dedfd5; border-radius: 50%; color: var(--green); font-size: 15px; line-height: 1; }
+.planner { padding-top: 34px; scroll-margin-top: 96px; }
+
 .intro { display: grid; grid-template-columns: 1.2fr 0.8fr; align-items: end; gap: 48px; padding: 57px 0 43px; }
 .eyebrow { margin: 0 0 15px; color: var(--green); }
-.intro h1 { margin: 0; font-family: var(--display); font-size: clamp(43px, 5vw, 62px); font-weight: 700; font-variation-settings: "SOFT" 50, "WONK" 1; letter-spacing: -1.7px; line-height: 1.02; text-wrap: balance; }
-.intro h1 span { color: var(--green); font-style: italic; }
+.intro h2 { margin: 0; font-family: var(--serif); font-size: clamp(32px, 4vw, 43px); font-weight: 400; letter-spacing: -.8px; line-height: 1.1; text-wrap: balance; }
 .intro__description { max-width: 410px; margin: 19px 0 0; color: var(--muted); font-size: 15px; line-height: 1.7; text-wrap: pretty; }
 .daily-note { align-self: end; padding: 20px 22px 18px; border: 1px solid #e7e8dc; border-radius: var(--radius-medium); background: rgb(255 254 250 / 72%); }
 .daily-note__top, .daily-note__bottom { display: flex; align-items: center; justify-content: space-between; }
@@ -135,8 +150,15 @@ kbd { padding: 2px 5px; border: 1px solid #e4e4da; border-radius: 4px; backgroun
 @media (max-width: 720px) {
   .page-shell { width: min(100% - 36px, 560px); }
   .topbar { height: 72px; }
+  .welcome { min-height: auto; grid-template-columns: 1fr; grid-template-rows: auto auto auto; gap: 23px; padding: 40px 0 23px; text-align: center; }
+  .welcome__copy { grid-column: 1; grid-row: 1; }
+  .welcome h1 { font-size: clamp(46px, 10vw, 63px); }
+  .welcome__description { margin: 17px auto 20px; }
+  .welcome__art { grid-column: 1; grid-row: 2; width: min(72vw, 300px); }
+  .scroll-cue { grid-column: 1; grid-row: 3; }
+  .planner { padding-top: 22px; scroll-margin-top: 80px; }
   .intro { grid-template-columns: 1fr; gap: 25px; padding: 42px 0 28px; }
-  .intro h1 { font-size: clamp(43px, 11vw, 59px); }
+  .intro h2 { font-size: 34px; }
   .intro__description { margin-top: 14px; }
   .daily-note { padding: 16px 18px 14px; }
   .workspace { padding: 25px 22px 0; border-radius: 20px; }
@@ -145,6 +167,17 @@ kbd { padding: 2px 5px; border: 1px solid #e4e4da; border-radius: 4px; backgroun
 @media (max-width: 460px) {
   .page-shell { width: min(100% - 28px, 400px); }
   .topbar__note { font-size: 8px; letter-spacing: .7px; }
+  .brand__logo { width: 39px; height: 39px; border-radius: 10px; }
+  .brand__name { font-size: 18px; }
+  .welcome { gap: 19px; padding-top: 31px; }
+  .welcome .eyebrow { font-size: 9px; }
+  .welcome h1 { font-size: clamp(42px, 10.5vw, 54px); letter-spacing: -1.4px; }
+  .welcome__description { max-width: 330px; font-size: 13px; }
+  .welcome__art { width: min(70vw, 255px); }
+  .welcome__art img { border-width: 4px; border-radius: 21px; }
+  .welcome__art figcaption { margin-top: 9px; font-size: 8px; }
+  .scroll-cue { font-size: 8px; }
+  .planner { padding-top: 18px; }
   .intro { padding-top: 35px; }
   .workspace { padding: 22px 16px 0; }
   .workspace__header h2 { font-size: 27px; }
