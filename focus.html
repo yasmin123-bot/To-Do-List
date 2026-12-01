@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f5ef" />
+    <meta name="description" content="A dedicated DOVIA focus session for one task at a time." />
+    <title>Focus — DOVIA</title>
+    <script>
+      try { document.documentElement.dataset.theme = localStorage.getItem("daymark.theme.v1") || "light"; } catch {}
+    </script>
+    <link rel="icon" href="assets/todo-logo-ui.png" type="image/png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="focus.css" />
+    <script src="profile.js" defer></script>
+    <script src="focus.js" defer></script>
+  </head>
+  <body class="focus-page">
+    <div class="focus-shell">
+      <header class="focus-topbar">
+        <a class="brand" href="./" aria-label="Return to DOVIA planner">
+          <img class="brand__logo" src="assets/todo-logo-ui.png" alt="" />
+          <span class="brand__name">DOVIA</span>
+        </a>
+        <p class="focus-topbar__meaning">Daily Organization <span>•</span> Vision <span>•</span> Intent <span>•</span> Action</p>
+        <div class="focus-topbar__tools">
+          <button class="profile-button" id="profileButton" type="button" aria-label="Set your name">Your name</button>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.3 15.2A8.5 8.5 0 0 1 8.8 3.7 8.5 8.5 0 1 0 20.3 15.2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span id="themeLabel">Dark mode</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="focus-main" id="focusMain">
+        <a class="focus-back" href="./"><span aria-hidden="true">←</span> Back to your planner</a>
+        <section class="focus-content" aria-labelledby="focusHeading">
+          <p class="eyebrow focus-eyebrow">ONE THING AT A TIME</p>
+          <h1 id="focusHeading">Make space to focus.</h1>
+          <p class="focus-task" id="focusTask">Loading your task…</p>
+
+          <div class="timer-face" id="timerFace" style="--timer-progress: 0deg">
+            <div class="timer-face__inner">
+              <span class="timer-clock" id="timerClock" role="timer" aria-live="off">25:00</span>
+              <span class="timer-caption" id="timerCaption">MINUTES : SECONDS</span>
+            </div>
+          </div>
+          <p class="focus-status" id="focusStatus" aria-live="polite">Choose a session length to begin.</p>
+
+          <div class="duration-picker" id="durationPicker" role="group" aria-label="Choose focus duration">
+            <button class="duration-option is-selected" type="button" data-minutes="15" aria-pressed="true">15 <span>min</span></button>
+            <button class="duration-option" type="button" data-minutes="25" aria-pressed="false">25 <span>min</span></button>
+            <button class="duration-option" type="button" data-minutes="45" aria-pressed="false">45 <span>min</span></button>
+            <label class="custom-duration"><span class="visually-hidden">Custom duration in minutes</span>
+              <input id="customMinutes" type="number" min="1" max="180" step="1" value="25" aria-label="Custom duration in minutes, 1 to 180" />
+              <span>min</span>
+              <button id="setCustom" type="button">Set</button>
+            </label>
+          </div>
+
+          <div class="timer-controls" id="timerControls">
+            <button class="timer-control timer-control--primary" id="startPause" type="button">Start focus</button>
+            <button class="timer-control timer-control--quiet" id="endSession" type="button" hidden>End session</button>
+          </div>
+          <p class="focus-hint">Take a breath. You only need to be here, with this one task.</p>
+        </section>
+        <section class="focus-error" id="focusError" hidden role="status">
+          <p class="eyebrow">A QUICK PAUSE</p>
+          <h1 id="errorTitle">We couldn’t find that task.</h1>
+          <p id="errorCopy">Head back to your planner and choose a task to focus on.</p>
+          <a class="timer-control timer-control--primary" id="errorLink" href="./">Return to planner</a>
+        </section>
+      </main>
+      <footer class="focus-footer"><span>Small steps still move you forward.</span><span>DOVIA <span aria-hidden="true">/</span> FOCUS SESSION</span></footer>
+    </div>
+
+    <aside class="sticker-float" aria-label="A persistent Noted sticker"><img src="assets/noted-sticker.jpeg" alt="NOTED sticker: a smiling character writing in a notebook." /></aside>
+    <div class="focus-confetti" id="focusConfetti" aria-hidden="true"></div>
+    <section class="completion-screen" id="completionScreen" role="dialog" aria-modal="true" aria-labelledby="completionTitle" hidden>
+      <div class="completion-screen__content">
+        <span class="completion-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+        <img class="completion-logo" src="assets/todo-logo-ui.png" alt="" />
+        <p class="completion-wordmark" id="completionTitle">DOVIA</p>
+        <p class="completion-meaning">Daily Organization <span>•</span> Vision <span>•</span> Intent <span>•</span> Action</p>
+        <h1 class="completion-cheer" id="completionCheer">برافو!</h1>
+        <p class="completion-message" id="completionMessage">You showed up for yourself. That matters.</p>
+        <p class="completion-task" id="completionTask"></p>
+        <a class="timer-control timer-control--primary completion-return" href="./">Back to your planner</a>
+      </div>
+    </section>
+
+    <dialog class="name-dialog" id="nameDialog" aria-labelledby="nameDialogTitle">
+      <form class="name-dialog__form" id="nameForm">
+        <p class="eyebrow">A LITTLE PERSONAL TOUCH</p>
+        <h2 id="nameDialogTitle">What should we call you?</h2>
+        <p class="name-dialog__copy">We’ll use your name or nickname to cheer you on when you finish a focus session.</p>
+        <label for="nameInput">Your name or nickname</label>
+        <input id="nameInput" name="name" type="text" maxlength="40" autocomplete="nickname" placeholder="e.g. Kooty" required />
+        <div class="name-dialog__actions"><button class="name-dialog__cancel" id="cancelName" type="button" hidden>Cancel</button><button class="name-dialog__save" type="submit">Save my name</button></div>
+      </form>
+    </dialog>
+  </body>
+</html>

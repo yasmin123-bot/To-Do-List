@@ -4,23 +4,39 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f6f5ef" />
-    <meta name="description" content="A calm, simple space to plan your day and keep track of what matters." />
-    <meta property="og:title" content="Daymark — a clearer day, one task at a time" />
-    <meta property="og:description" content="A calm, simple space to plan your day and keep track of what matters." />
+    <meta name="description" content="DOVIA — Daily Organization • Vision • Intent • Action. A calm space to plan your day." />
+    <meta property="og:title" content="DOVIA — Daily Organization • Vision • Intent • Action" />
+    <meta property="og:description" content="A calmer way to plan your day, focus on tasks, and celebrate progress." />
     <meta property="og:type" content="website" />
-    <title>Daymark — A clearer day, one task at a time</title>
-    <link rel="icon" href="assets/todo-logo.jpeg" type="image/jpeg" />
+    <title>DOVIA — Daily Organization • Vision • Intent • Action</title>
+    <script>
+      try { document.documentElement.dataset.theme = localStorage.getItem("daymark.theme.v1") || "light"; } catch {}
+    </script>
+    <link rel="icon" href="assets/todo-logo-ui.png" type="image/png" />
     <link rel="stylesheet" href="style.css" />
+    <script src="profile.js" defer></script>
     <script src="script.js" defer></script>
   </head>
   <body>
     <div class="page-shell">
       <header class="topbar">
-        <a class="brand" href="./" aria-label="Daymark home">
-          <img class="brand__logo" src="assets/todo-logo.jpeg" alt="" />
-          <span class="brand__name">daymark</span>
+        <a class="brand" href="./" aria-label="DOVIA home">
+          <img class="brand__logo" src="assets/todo-logo-ui.png" alt="" />
+          <span class="brand__name">DOVIA</span>
         </a>
-        <div class="topbar__note"><span class="status-dot" aria-hidden="true"></span> YOUR PERSONAL PLANNER</div>
+        <p class="brand-meaning" aria-label="DOVIA stands for Daily Organization, Vision, Intent, and Action">
+          <span>Daily Organization</span><span class="brand-meaning__dot" aria-hidden="true">•</span>
+          <span>Vision</span><span class="brand-meaning__dot" aria-hidden="true">•</span>
+          <span>Intent</span><span class="brand-meaning__dot" aria-hidden="true">•</span>
+          <span>Action</span>
+        </p>
+        <div class="topbar__tools">
+          <button class="profile-button" id="profileButton" type="button" aria-label="Set your name">Your name</button>
+          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.3 15.2A8.5 8.5 0 0 1 8.8 3.7 8.5 8.5 0 1 0 20.3 15.2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span id="themeLabel">Dark mode</span>
+          </button>
+        </div>
       </header>
 
       <main>
@@ -35,11 +51,11 @@
             </a>
           </div>
           <figure class="welcome__art">
-            <img src="assets/todo-logo.jpeg" alt="A cheerful illustrated to-do list character smiling on a coral background." />
-            <figcaption>YOUR DAY, WITH A LITTLE MORE JOY</figcaption>
+            <img src="assets/study-welcome.jpeg" alt="A cozy illustration of a student planning and writing at her desk." />
+            <figcaption>A GENTLER WAY TO GET THINGS DONE</figcaption>
           </figure>
-          <a class="scroll-cue" href="#planner" aria-label="Scroll down to your to-do list">
-            <span>SCROLL TO YOUR LIST</span>
+          <a class="scroll-cue" href="#planner" aria-label="Scroll down to your calendar and to-do list">
+            <span>SCROLL TO YOUR PLANNER</span>
             <span class="scroll-cue__arrow" aria-hidden="true">↓</span>
           </a>
         </section>
@@ -49,17 +65,17 @@
             <div class="intro__copy">
               <p class="eyebrow" id="todayDate">YOUR DAY</p>
               <h2 id="tasksHeading">Let’s make today count.</h2>
-              <p class="intro__description">Choose what matters most, then take it one task at a time.</p>
+              <p class="intro__description">Choose a date, make a plan, then take it one task at a time.</p>
             </div>
             <aside class="daily-note" aria-label="Daily progress">
               <div class="daily-note__top">
-                <span class="daily-note__label">TODAY'S PROGRESS</span>
+                <span class="daily-note__label">SELECTED DAY'S PROGRESS</span>
                 <span class="daily-note__glyph" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none"><path d="M5 16.5 9.2 12l3 2.7L19 7.5M14.5 7.5H19v4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                 </span>
               </div>
               <p class="daily-note__summary" id="progressSummary">A fresh start.</p>
-              <div class="progress-track" id="progressTrack" role="progressbar" aria-label="Today's task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="progress-track" id="progressTrack" role="progressbar" aria-label="Selected day's task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                 <span class="progress-track__fill" id="progressFill"></span>
               </div>
               <div class="daily-note__bottom">
@@ -69,56 +85,102 @@
             </aside>
           </div>
 
-          <section class="workspace" aria-labelledby="listHeading">
-            <div class="workspace__header">
-              <div>
-                <p class="eyebrow workspace__eyebrow">YOUR LIST</p>
-                <h2 id="listHeading">Today’s tasks</h2>
+          <div class="planner-grid">
+            <aside class="calendar-card" aria-labelledby="calendarTitle">
+              <div class="calendar-card__header">
+                <div>
+                  <p class="eyebrow calendar-card__eyebrow">PLAN AHEAD</p>
+                  <h2 id="calendarTitle">Calendar</h2>
+                </div>
+                <button class="today-button" id="todayButton" type="button">Today</button>
               </div>
-              <div class="task-total" aria-live="polite" aria-atomic="true">
-                <span class="task-total__number" id="totalCount">0</span>
-                <span id="taskTotalLabel">tasks</span>
+              <div class="calendar-month-nav">
+                <button class="month-nav" id="prevMonth" type="button" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+                <h3 id="monthLabel" aria-live="polite">Month Year</h3>
+                <button class="month-nav" id="nextMonth" type="button" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 18 6-6-6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
               </div>
-            </div>
-
-            <form class="task-form" id="taskForm">
-              <label class="visually-hidden" for="taskInput">Add a task</label>
-              <span class="task-form__plus" aria-hidden="true">+</span>
-              <input id="taskInput" name="task" type="text" maxlength="160" placeholder="What would you like to get done?" autocomplete="off" required />
-              <button class="add-button" type="submit"><span>Add task</span><span class="add-button__arrow" aria-hidden="true">↗</span></button>
-            </form>
-
-            <div class="list-toolbar">
-              <div class="filters" role="group" aria-label="Filter tasks">
-                <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">All <span id="allCount">0</span></button>
-                <button class="filter-button" type="button" data-filter="active" aria-pressed="false">To do <span id="activeCount">0</span></button>
-                <button class="filter-button" type="button" data-filter="completed" aria-pressed="false">Done <span id="completedCount">0</span></button>
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
               </div>
-              <button class="clear-button" id="clearCompleted" type="button" hidden>Clear completed</button>
-            </div>
+              <div class="calendar-grid" id="calendarGrid" role="group" aria-label="Choose a day"></div>
+              <p class="calendar-selection" aria-live="polite">Showing <strong id="selectedDateLabel">today</strong></p>
+              <p class="calendar-key"><span class="calendar-key__dot" aria-hidden="true"></span> A dot marks a day with tasks</p>
+            </aside>
 
-            <ul class="task-list" id="taskList" aria-label="Tasks" aria-live="polite" aria-relevant="additions removals text"></ul>
-            <div class="empty-state" id="emptyState">
-              <span class="empty-state__mark" aria-hidden="true">
-                <svg viewBox="0 0 48 48" fill="none"><path d="M13 9.5h17l6 6V38H13V9.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><path d="M30 9.5v6h6M19 23h11M19 29h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
-              </span>
-              <p class="empty-state__title" id="emptyTitle">Nothing on your list yet</p>
-              <p class="empty-state__copy" id="emptyCopy">Add one small thing and build from there.</p>
-            </div>
+            <section class="workspace" aria-labelledby="listHeading">
+              <div class="workspace__header">
+                <div>
+                  <p class="eyebrow workspace__eyebrow" id="taskDateLabel">YOUR LIST</p>
+                  <h2 id="listHeading">Today’s tasks</h2>
+                </div>
+                <div class="task-total" aria-live="polite" aria-atomic="true">
+                  <span class="task-total__number" id="totalCount">0</span>
+                  <span id="taskTotalLabel">tasks</span>
+                </div>
+              </div>
 
-            <footer class="workspace__footer">
-              <span><kbd>Enter</kbd> to add a task <span class="footer-separator" aria-hidden="true">·</span> Select the circle to mark it done</span>
-              <span class="saved-label"><span aria-hidden="true">✓</span> Saved on this device</span>
-            </footer>
-          </section>
+              <form class="task-form" id="taskForm">
+                <label class="visually-hidden" for="taskInput">Add a task</label>
+                <span class="task-form__plus" aria-hidden="true">+</span>
+                <input id="taskInput" name="task" type="text" maxlength="160" placeholder="What would you like to get done?" autocomplete="off" required />
+                <button class="add-button" type="submit"><span>Add task</span><span class="add-button__arrow" aria-hidden="true">↗</span></button>
+              </form>
+
+              <div class="list-toolbar">
+                <div class="filters" role="group" aria-label="Filter tasks">
+                  <button class="filter-button is-active" type="button" data-filter="all" aria-pressed="true">All <span id="allCount">0</span></button>
+                  <button class="filter-button" type="button" data-filter="active" aria-pressed="false">To do <span id="activeCount">0</span></button>
+                  <button class="filter-button" type="button" data-filter="completed" aria-pressed="false">Done <span id="completedCount">0</span></button>
+                </div>
+                <button class="clear-button" id="clearCompleted" type="button" hidden>Clear completed</button>
+              </div>
+
+              <ul class="task-list" id="taskList" aria-label="Tasks" aria-live="polite" aria-relevant="additions removals text"></ul>
+              <div class="empty-state" id="emptyState">
+                <span class="empty-state__mark" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none"><path d="M13 9.5h17l6 6V38H13V9.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /><path d="M30 9.5v6h6M19 23h11M19 29h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+                </span>
+                <p class="empty-state__title" id="emptyTitle">Nothing planned for today</p>
+                <p class="empty-state__copy" id="emptyCopy">Add a task and it will appear on this date.</p>
+              </div>
+
+              <footer class="workspace__footer">
+                <span><kbd>Enter</kbd> to add <span class="footer-separator" aria-hidden="true">·</span> Focus to start a timer <span class="footer-separator" aria-hidden="true">·</span> Circle to complete</span>
+                <span class="saved-label"><span aria-hidden="true">✓</span> Saved on this device</span>
+              </footer>
+            </section>
+          </div>
         </section>
       </main>
 
-      <footer class="page-footer"><span>One thing at a time.</span><span>DAYMARK <span aria-hidden="true">/</span> PERSONAL PLANNER</span></footer>
+      <footer class="page-footer"><span>One thing at a time.</span><span>DOVIA <span aria-hidden="true">/</span> PERSONAL PLANNER</span></footer>
     </div>
 
     <aside class="sticker-float" aria-label="A persistent Noted sticker">
       <img src="assets/noted-sticker.jpeg" alt="NOTED sticker: a smiling character writing in a notebook." />
     </aside>
+
+    <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+    <div class="celebration-toast" id="celebrationToast" role="status" aria-live="polite" aria-atomic="true" hidden>
+      <span class="celebration-toast__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </span>
+      <span class="celebration-toast__copy"><strong id="celebrationTitle"></strong><span id="celebrationMessage"></span></span>
+      <button class="celebration-toast__dismiss" id="dismissToast" type="button" aria-label="Dismiss message">×</button>
+    </div>
+
+    <dialog class="name-dialog" id="nameDialog" aria-labelledby="nameDialogTitle">
+      <form class="name-dialog__form" id="nameForm">
+        <p class="eyebrow">A LITTLE PERSONAL TOUCH</p>
+        <h2 id="nameDialogTitle">What should we call you?</h2>
+        <p class="name-dialog__copy">We’ll use your name or nickname to cheer you on when you finish a focus session.</p>
+        <label for="nameInput">Your name or nickname</label>
+        <input id="nameInput" name="name" type="text" maxlength="40" autocomplete="nickname" placeholder="e.g. Kooty" required />
+        <div class="name-dialog__actions">
+          <button class="name-dialog__cancel" id="cancelName" type="button" hidden>Cancel</button>
+          <button class="name-dialog__save" type="submit">Save my name</button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>

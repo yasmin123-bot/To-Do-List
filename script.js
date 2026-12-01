@@ -1,5 +1,10 @@
 const STORAGE_KEY = "daymark.tasks.v1";
+const THEME_KEY = "daymark.theme.v1";
+const FOCUS_KEY = "daymark.focus.v1";
+const COMPLETION_NOTICE_KEY = "daymark.justCompleted.v1";
 
+const today = new Date();
+const todayKey = toDateKey(today);
 const taskForm = document.getElementById("taskForm");
 const taskInput = document.getElementById("taskInput");
 const taskList = document.getElementById("taskList");
@@ -7,167 +12,220 @@ const emptyState = document.getElementById("emptyState");
 const emptyTitle = document.getElementById("emptyTitle");
 const emptyCopy = document.getElementById("emptyCopy");
 const clearCompletedButton = document.getElementById("clearCompleted");
+const calendarGrid = document.getElementById("calendarGrid");
 const filterButtons = [...document.querySelectorAll("[data-filter]")];
+const themeToggle = document.getElementById("themeToggle");
 let activeFilter = "all";
+let selectedDate = todayKey;
+let currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 let tasks = loadTasks();
+let toastTimeout = null;
+let confettiTimeout = null;
 
+function toDateKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+function fromDateKey(key) {
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+function isDateKey(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  return toDateKey(fromDateKey(value)) === value;
+}
+function formatDate(key, options) {
+  return new Intl.DateTimeFormat("en", options).format(fromDateKey(key));
+}
 function loadTasks() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     if (!Array.isArray(saved)) return [];
-    return saved
-      .filter((task) => task && typeof task.id === "string" && typeof task.text === "string")
-      .map((task) => ({ id: task.id, text: task.text.slice(0, 160), completed: Boolean(task.completed) }));
-  } catch {
-    return [];
-  }
+    return saved.filter((task) => task && typeof task.id === "string" && typeof task.text === "string")
+      .map((task) => ({ id: task.id, text: task.text.slice(0, 160), completed: Boolean(task.completed), date: isDateKey(task.date) ? task.date : todayKey }));
+  } catch { return []; }
 }
-
 function saveTasks() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-  } catch {
-    document.querySelector(".saved-label").textContent = "Storage unavailable";
-  }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); }
+  catch { document.querySelector(".saved-label").textContent = "Storage unavailable"; }
 }
-
 function makeIcon(pathMarkup) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("fill", "none"); svg.setAttribute("aria-hidden", "true");
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", pathMarkup);
-  path.setAttribute("stroke", "currentColor");
-  path.setAttribute("stroke-width", "2");
-  path.setAttribute("stroke-linecap", "round");
-  path.setAttribute("stroke-linejoin", "round");
-  svg.append(path);
+  path.setAttribute("d", pathMarkup); path.setAttribute("stroke", "currentColor"); path.setAttribute("stroke-width", "2");
+  path.setAttribute("stroke-linecap", "round"); path.setAttribute("stroke-linejoin", "round"); svg.append(path);
   return svg;
 }
-
+function readFocusSession() {
+  try {
+    const value = JSON.parse(localStorage.getItem(FOCUS_KEY) || "null");
+    return value && typeof value.taskId === "string" ? value : null;
+  } catch { return null; }
+}
+function clearFocusFor(taskId) {
+  const session = readFocusSession();
+  if (session?.taskId === taskId) {
+    try { localStorage.removeItem(FOCUS_KEY); } catch {}
+  }
+}
+function renderCalendar() {
+  document.getElementById("monthLabel").textContent = new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(currentMonth);
+  const taskCounts = new Map();
+  for (const task of tasks) taskCounts.set(task.date, (taskCounts.get(task.date) || 0) + 1);
+  const first = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
+  const offset = (first.getDay() + 6) % 7;
+  const start = new Date(first); start.setDate(start.getDate() - offset);
+  calendarGrid.replaceChildren();
+  for (let index = 0; index < 42; index += 1) {
+    const date = new Date(start); date.setDate(start.getDate() + index);
+    const key = toDateKey(date); const current = date.getMonth() === currentMonth.getMonth();
+    const todayCell = key === todayKey; const selected = key === selectedDate; const count = taskCounts.get(key) || 0;
+    const button = document.createElement("button"); button.type = "button"; button.className = "calendar-day";
+    if (!current) button.classList.add("is-outside-month"); if (todayCell) button.classList.add("is-today"); if (selected) button.classList.add("is-selected");
+    button.dataset.calendarDate = key; button.setAttribute("aria-pressed", String(selected));
+    button.setAttribute("aria-label", `${formatDate(key, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}${todayCell ? ", today" : ""}${count ? `, ${count} ${count === 1 ? "task" : "tasks"}` : ""}`);
+    const number = document.createElement("span"); number.className = "calendar-day__number"; number.textContent = String(date.getDate()); button.append(number);
+    if (count) { const dot = document.createElement("span"); dot.className = "calendar-day__dot"; dot.setAttribute("aria-hidden", "true"); button.append(dot); }
+    calendarGrid.append(button);
+  }
+  document.getElementById("selectedDateLabel").textContent = selectedDate === todayKey
+    ? `today · ${formatDate(selectedDate, { month: "short", day: "numeric" })}`
+    : formatDate(selectedDate, { weekday: "short", month: "short", day: "numeric" });
+}
 function renderTasks() {
-  const completedCount = tasks.filter((task) => task.completed).length;
-  const activeCount = tasks.length - completedCount;
-  const percentage = tasks.length ? Math.round((completedCount / tasks.length) * 100) : 0;
-  const visibleTasks = tasks.filter((task) => {
-    if (activeFilter === "active") return !task.completed;
-    if (activeFilter === "completed") return task.completed;
-    return true;
-  });
-
-  document.getElementById("totalCount").textContent = String(tasks.length);
-  document.getElementById("taskTotalLabel").textContent = tasks.length === 1 ? "task" : "tasks";
-  document.getElementById("allCount").textContent = String(tasks.length);
+  const dayTasks = tasks.filter((task) => task.date === selectedDate);
+  const completedCount = dayTasks.filter((task) => task.completed).length;
+  const activeCount = dayTasks.length - completedCount;
+  const percentage = dayTasks.length ? Math.round(completedCount / dayTasks.length * 100) : 0;
+  const visible = dayTasks.filter((task) => activeFilter === "active" ? !task.completed : activeFilter === "completed" ? task.completed : true);
+  const selectedLabel = selectedDate === todayKey ? "Today" : formatDate(selectedDate, { weekday: "long", month: "long", day: "numeric" });
+  document.getElementById("todayDate").textContent = selectedLabel.toUpperCase();
+  document.getElementById("tasksHeading").textContent = selectedDate === todayKey ? "Let’s make today count." : `Plan for ${formatDate(selectedDate, { weekday: "long", month: "short", day: "numeric" })}`;
+  document.getElementById("listHeading").textContent = selectedDate === todayKey ? "Today’s tasks" : `Tasks for ${formatDate(selectedDate, { weekday: "short", month: "short", day: "numeric" })}`;
+  document.getElementById("taskDateLabel").textContent = selectedDate === todayKey ? "YOUR LIST · TODAY" : `YOUR LIST · ${formatDate(selectedDate, { month: "short", day: "numeric" }).toUpperCase()}`;
+  document.getElementById("totalCount").textContent = String(dayTasks.length);
+  document.getElementById("taskTotalLabel").textContent = dayTasks.length === 1 ? "task" : "tasks";
+  document.getElementById("allCount").textContent = String(dayTasks.length);
   document.getElementById("activeCount").textContent = String(activeCount);
   document.getElementById("completedCount").textContent = String(completedCount);
   document.getElementById("progressFill").style.width = `${percentage}%`;
   document.getElementById("progressTrack").setAttribute("aria-valuenow", String(percentage));
   document.getElementById("progressPercent").textContent = `${percentage}%`;
-  document.getElementById("progressDetail").textContent = tasks.length
-    ? `${completedCount} of ${tasks.length} ${tasks.length === 1 ? "task" : "tasks"} complete`
-    : "Add a task to begin";
-  document.getElementById("progressSummary").textContent = tasks.length
-    ? (percentage === 100 ? "Look at you go." : activeCount === 1 ? "One last thing." : "Keep your pace.")
-    : "A fresh start.";
+  document.getElementById("progressDetail").textContent = dayTasks.length ? `${completedCount} of ${dayTasks.length} ${dayTasks.length === 1 ? "task" : "tasks"} complete` : "Add a task to begin";
+  document.getElementById("progressSummary").textContent = dayTasks.length ? (percentage === 100 ? "Look at you go." : activeCount === 1 ? "One last thing." : "Keep your pace.") : "A fresh start.";
   clearCompletedButton.hidden = completedCount === 0;
-
+  const focusSession = readFocusSession();
   taskList.replaceChildren();
-  for (const task of visibleTasks) {
-    const row = document.createElement("li");
-    row.className = `task-row${task.completed ? " is-completed" : ""}`;
-    row.dataset.taskId = task.id;
-
-    const checkButton = document.createElement("button");
-    checkButton.type = "button";
-    checkButton.className = "task-check";
-    checkButton.dataset.action = "toggle";
-    checkButton.setAttribute("role", "checkbox");
-    checkButton.setAttribute("aria-checked", String(task.completed));
-    checkButton.setAttribute("aria-label", `${task.completed ? "Mark as to do" : "Mark as done"}: ${task.text}`);
-    checkButton.append(makeIcon("m5 12 4 4L19 6"));
-
-    const label = document.createElement("span");
-    label.className = "task-text";
-    label.textContent = task.text;
-
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.className = "delete-button";
-    deleteButton.dataset.action = "delete";
-    deleteButton.setAttribute("aria-label", `Delete task: ${task.text}`);
-    deleteButton.append(makeIcon("M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3"));
-
-    row.append(checkButton, label, deleteButton);
-    taskList.append(row);
+  for (const task of visible) {
+    const entry = document.createElement("li"); entry.className = "task-entry"; entry.dataset.taskId = task.id;
+    const row = document.createElement("div"); row.className = `task-row${task.completed ? " is-completed" : ""}`;
+    const check = document.createElement("button"); check.type = "button"; check.className = "task-check"; check.dataset.action = "toggle";
+    check.setAttribute("role", "checkbox"); check.setAttribute("aria-checked", String(task.completed));
+    check.setAttribute("aria-label", `${task.completed ? "Mark as to do" : "Mark as done"}: ${task.text}`); check.append(makeIcon("m5 12 4 4L19 6"));
+    const label = document.createElement("span"); label.className = "task-text"; label.textContent = task.text;
+    if (!task.completed) {
+      const focus = document.createElement("button"); focus.type = "button"; focus.className = "focus-button"; focus.dataset.action = "focus";
+      focus.setAttribute("aria-label", `${focusSession?.taskId === task.id && ["running", "paused"].includes(focusSession.status) ? "Return to" : "Open"} focus session for ${task.text}`);
+      focus.append(makeIcon("M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"));
+      const focusText = document.createElement("span"); focusText.textContent = focusSession?.taskId === task.id && ["running", "paused"].includes(focusSession.status) ? "Return to focus" : "Focus";
+      focus.append(focusText); row.append(check, label, focus);
+    } else row.append(check, label);
+    const remove = document.createElement("button"); remove.type = "button"; remove.className = "delete-button"; remove.dataset.action = "delete";
+    remove.setAttribute("aria-label", `Delete task: ${task.text}`); remove.append(makeIcon("M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3"));
+    row.append(remove); entry.append(row); taskList.append(entry);
   }
-
-  const noTasksAtAll = tasks.length === 0;
-  const noTasksForFilter = !noTasksAtAll && visibleTasks.length === 0;
-  emptyState.hidden = !noTasksAtAll && !noTasksForFilter;
-  taskList.hidden = noTasksAtAll || noTasksForFilter;
-  if (noTasksAtAll) {
-    emptyTitle.textContent = "Nothing on your list yet";
-    emptyCopy.textContent = "Add one small thing and build from there.";
-  } else if (activeFilter === "active") {
-    emptyTitle.textContent = "All caught up";
-    emptyCopy.textContent = "There are no tasks left to do.";
-  } else {
-    emptyTitle.textContent = "No completed tasks yet";
-    emptyCopy.textContent = "Finish a task and it will find its way here.";
-  }
+  const none = dayTasks.length === 0; const filtered = !none && visible.length === 0;
+  emptyState.hidden = !none && !filtered; taskList.hidden = none || filtered;
+  if (none) { emptyTitle.textContent = selectedDate === todayKey ? "Nothing planned for today" : "Nothing planned for this day"; emptyCopy.textContent = "Add a task and it will appear on this date."; }
+  else if (activeFilter === "active") { emptyTitle.textContent = "All caught up"; emptyCopy.textContent = "There are no tasks left to do on this day."; }
+  else { emptyTitle.textContent = "No completed tasks yet"; emptyCopy.textContent = "Finish a task and it will find its way here."; }
 }
-
+function selectDate(key) {
+  if (!isDateKey(key)) return;
+  selectedDate = key; const date = fromDateKey(key); currentMonth = new Date(date.getFullYear(), date.getMonth(), 1); setFilter("all"); renderCalendar();
+}
 function setFilter(filter) {
   activeFilter = filter;
-  for (const button of filterButtons) {
-    const selected = button.dataset.filter === filter;
-    button.classList.toggle("is-active", selected);
-    button.setAttribute("aria-pressed", String(selected));
-  }
+  filterButtons.forEach((button) => { const selected = button.dataset.filter === filter; button.classList.toggle("is-active", selected); button.setAttribute("aria-pressed", String(selected)); });
   renderTasks();
+}
+function applyTheme(theme, persist = true) {
+  const dark = theme === "dark"; const normalized = dark ? "dark" : "light";
+  document.documentElement.dataset.theme = normalized;
+  themeToggle.setAttribute("aria-pressed", String(dark)); themeToggle.setAttribute("aria-label", `Switch to ${dark ? "light" : "dark"} mode`);
+  document.getElementById("themeLabel").textContent = `${dark ? "Light" : "Dark"} mode`;
+  themeToggle.querySelector("path").setAttribute("d", dark
+    ? "M12 3v2m0 14v2m-9-9h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42-1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"
+    : "M20.3 15.2A8.5 8.5 0 0 1 8.8 3.7 8.5 8.5 0 1 0 20.3 15.2Z");
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#191d19" : "#f6f5ef";
+  if (persist) { try { localStorage.setItem(THEME_KEY, normalized); } catch {} }
+}
+function launchConfetti() {
+  const layer = document.getElementById("confettiLayer");
+  if (!layer || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  clearTimeout(confettiTimeout); layer.replaceChildren();
+  const palette = ["--green", "--clay", "--green-pale", "--ink"];
+  for (let index = 0; index < 42; index += 1) {
+    const piece = document.createElement("span"); piece.className = `confetti-piece confetti-piece--${index % 4}`;
+    piece.style.setProperty("--x", `${Math.random() * 100}%`); piece.style.setProperty("--drift", `${Math.round(Math.random() * 150 - 75)}px`);
+    piece.style.setProperty("--delay", `${(Math.random() * .35).toFixed(2)}s`); piece.style.setProperty("--duration", `${(1.55 + Math.random() * .8).toFixed(2)}s`);
+    piece.style.setProperty("--piece-width", `${5 + Math.round(Math.random() * 5)}px`); piece.style.backgroundColor = `var(${palette[index % palette.length]})`; layer.append(piece);
+  }
+  confettiTimeout = setTimeout(() => layer.replaceChildren(), 3000);
+}
+function showToast(title, message, celebrate = false) {
+  const toast = document.getElementById("celebrationToast"); clearTimeout(toastTimeout);
+  document.getElementById("celebrationTitle").textContent = title; document.getElementById("celebrationMessage").textContent = message;
+  toast.hidden = false; toast.classList.remove("is-visible"); requestAnimationFrame(() => toast.classList.add("is-visible"));
+  if (celebrate) launchConfetti();
+  toastTimeout = setTimeout(() => { toast.classList.remove("is-visible"); setTimeout(() => { toast.hidden = true; }, 220); }, 5200);
+}
+function consumeCompletionNotice() {
+  try {
+    const notice = JSON.parse(localStorage.getItem(COMPLETION_NOTICE_KEY) || "null");
+    if (!notice || typeof notice.taskId !== "string") return;
+    localStorage.removeItem(COMPLETION_NOTICE_KEY);
+    const task = tasks.find((item) => item.id === notice.taskId);
+    if (task) setTimeout(() => showToast("Focus session complete", `“${task.text}” is checked off. You did it!`, true), 450);
+  } catch {}
+}
+function syncTasksFromStorage() {
+  const updated = loadTasks();
+  if (JSON.stringify(updated) !== JSON.stringify(tasks)) { tasks = updated; renderCalendar(); renderTasks(); }
+  consumeCompletionNotice();
 }
 
 taskForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const text = taskInput.value.trim();
-  if (!text) {
-    taskInput.focus();
-    return;
-  }
-  tasks.unshift({ id: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`, text, completed: false });
-  taskInput.value = "";
-  setFilter("all");
-  saveTasks();
-  taskInput.focus();
+  event.preventDefault(); const text = taskInput.value.trim(); if (!text) { taskInput.focus(); return; }
+  tasks.unshift({ id: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`, text, completed: false, date: selectedDate });
+  taskInput.value = ""; setFilter("all"); saveTasks(); renderCalendar(); taskInput.focus();
 });
-
-filterButtons.forEach((button) => {
-  button.addEventListener("click", () => setFilter(button.dataset.filter));
-});
-
+filterButtons.forEach((button) => button.addEventListener("click", () => setFilter(button.dataset.filter)));
+calendarGrid.addEventListener("click", (event) => { const button = event.target.closest("button[data-calendar-date]"); if (button) selectDate(button.dataset.calendarDate); });
+document.getElementById("prevMonth").addEventListener("click", () => { currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1); renderCalendar(); });
+document.getElementById("nextMonth").addEventListener("click", () => { currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1); renderCalendar(); });
+document.getElementById("todayButton").addEventListener("click", () => selectDate(todayKey));
 taskList.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-action]");
-  if (!button) return;
-  const row = button.closest("[data-task-id]");
-  const task = tasks.find((item) => item.id === row?.dataset.taskId);
-  if (!task) return;
-
+  const button = event.target.closest("button[data-action]"); if (!button) return;
+  const entry = button.closest("[data-task-id]"); const task = tasks.find((item) => item.id === entry?.dataset.taskId); if (!task) return;
+  if (button.dataset.action === "focus") { window.location.href = `focus.html?task=${encodeURIComponent(task.id)}`; return; }
   if (button.dataset.action === "toggle") {
     task.completed = !task.completed;
-  } else if (button.dataset.action === "delete") {
-    tasks = tasks.filter((item) => item.id !== task.id);
-  }
-  saveTasks();
-  renderTasks();
+    if (task.completed) { clearFocusFor(task.id); saveTasks(); renderCalendar(); renderTasks(); showToast("Beautifully done!", `You completed “${task.text}”. Take a moment to feel proud.`, true); return; }
+  } else if (button.dataset.action === "delete") { clearFocusFor(task.id); tasks = tasks.filter((item) => item.id !== task.id); }
+  else return;
+  saveTasks(); renderCalendar(); renderTasks();
 });
-
 clearCompletedButton.addEventListener("click", () => {
-  tasks = tasks.filter((task) => !task.completed);
-  saveTasks();
-  renderTasks();
+  const removed = tasks.filter((task) => task.date === selectedDate && task.completed);
+  removed.forEach((task) => clearFocusFor(task.id));
+  tasks = tasks.filter((task) => task.date !== selectedDate || !task.completed); saveTasks(); renderCalendar(); renderTasks();
 });
-
-const today = new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric" }).format(new Date());
-document.getElementById("todayDate").textContent = today.toUpperCase();
-renderTasks();
+themeToggle.addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+document.getElementById("dismissToast").addEventListener("click", () => {
+  const toast = document.getElementById("celebrationToast"); clearTimeout(toastTimeout); toastTimeout = null; toast.classList.remove("is-visible"); setTimeout(() => { toast.hidden = true; }, 220);
+});
+let savedTheme = "light"; try { savedTheme = localStorage.getItem(THEME_KEY) || document.documentElement.dataset.theme || "light"; } catch {}
+applyTheme(savedTheme, false); renderCalendar(); renderTasks(); consumeCompletionNotice();
+window.addEventListener("pageshow", syncTasksFromStorage);
+window.addEventListener("storage", (event) => { if (event.key === STORAGE_KEY || event.key === COMPLETION_NOTICE_KEY || event.key === FOCUS_KEY) syncTasksFromStorage(); });
