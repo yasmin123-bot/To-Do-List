@@ -1,21 +1,35 @@
-# DOVIA — visual reference
+# DOVIA — brand and page structure
 
-DOVIA stands for Daily Organization • Vision • Intent • Action. The interface keeps a warm, editorial planner style. The user-supplied mascot logo is the recognizable mark; the welcome illustration and the persistent NOTED sticker are supplied assets. The header pairs the logo and DOVIA name with the expanded name centered above the page.
+DOVIA means **Daily Organization • Vision • Intent • Action**. The visual direction follows the user-supplied landing-page and brand-board references: a warm cream canvas, deep green identity, mint details, a large welcoming hero, a dark feature-story section, and the working planner below it.
 
-## Assets
+## Identity assets
 
-- Transparent, full-resolution logo: `assets/todo-logo-transparent.png`
-- Optimized transparent logo for header and favicon: `assets/todo-logo-ui.png`
-- Welcome artwork: `assets/study-welcome.jpeg`
-- Floating sticker: `assets/noted-sticker.jpeg`
-- Original supplied mascot source: `assets/todo-logo.jpeg`
+- DOVIA mark: `assets/dovia-list-layers-icon.png`
+- Hero artwork with checklist and coffee: `assets/dovia-study-scene.jpeg`
+- Five feature illustrations: `assets/features/`
+- Existing supplied mascot and NOTED sticker: `assets/todo-logo-ui.png`, `assets/todo-logo-transparent.png`, `assets/todo-logo.jpeg`, and `assets/noted-sticker.jpeg`
+- Focus success screen uses a simple inline trophy icon and the same DOVIA colors.
 
-## Typography and palette
+## Typography and color
 
-Fraunces is the organic display face for the hero and headings; DM Sans is the interface face. Georgia and Helvetica Neue/sans-serif fallbacks remain in `style.css`. The light and dark palettes are defined by shared CSS custom properties and the `html[data-theme="dark"]` block. New components use those tokens rather than introducing unrelated surface colors.
+- Latin: **Plus Jakarta Sans**.
+- Arabic: **Tajawal** (used as the Arabic fallback within the shared font stack).
+- Deep Green: `#073D32`
+- Mint Green: `#70C6A6`
+- Cream: `#F4F1E8`
+- Light Mint: `#D5F0E4`
+- Dark mode uses deeper green surfaces while retaining the mint and cream roles.
 
-## Interaction
+## Page flow
 
-The monthly calendar selects the day whose tasks and progress are shown. Each active task opens a separate full-screen focus page with 15-, 25-, or 45-minute presets and a custom 1–180 minute duration. The session can be paused, resumed, or ended; its end time is stored locally so reloads do not reset a running countdown. At zero, the associated task is marked complete in the existing task store and the focus page shows a centered DOVIA celebration, the expanded name, a personalized Arabic “برافو يا [name]!” message, and a short confetti animation.
+1. Landing hero with logo, navigation, a clear planner CTA, and the checklist/coffee artwork.
+2. Five-feature story on a deep-green field.
+3. Planner section: progress summary, monthly calendar, and To-Do List.
+4. FAQ and persistent NOTED sticker.
+5. Optional Portfolio page for name, user-selected local character photo, level, daily progress, completion history, and milestones.
 
-On first visit, a required dialog asks for the user's name or nickname; the value is stored on-device and can be changed from the header. Tasks and theme remain in their existing `daymark.*` stores; the profile and active timer use separate local-storage keys. No task or profile data is sent to a server. Respect `prefers-reduced-motion` and keep the focus flow usable with keyboard and assistive technology.
+## Profile, privacy, and completion
+
+No account or first-visit setup is required. The nickname and optional character photo are saved locally; a person can add a character image from their device in the profile dialog. Images are resized before local storage. The provided older character files could not be mapped safely from filenames alone, so the app does not pretend they are linked; the Portfolio shows the user's own uploaded photo or a name initial until one is selected.
+
+Tasks and theme remain under the existing `daymark.*` keys. Completing the last task dated today shows an in-page success screen inspired by the supplied trophy reference: “You did it!”, “One more win. One step ahead.”, and a Continue action. Completing an individual focus timer retains the dedicated focus celebration with the same visual treatment.

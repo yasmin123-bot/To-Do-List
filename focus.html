@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f6f5ef" />
+    <meta name="theme-color" content="#F4F1E8" />
     <meta name="description" content="A dedicated DOVIA focus session for one task at a time." />
     <title>Focus — DOVIA</title>
     <script>
       try { document.documentElement.dataset.theme = localStorage.getItem("daymark.theme.v1") || "light"; } catch {}
     </script>
-    <link rel="icon" href="assets/todo-logo-ui.png" type="image/png" />
+    <link rel="icon" href="assets/dovia-list-layers-icon.png" type="image/png" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="focus.css" />
     <script src="profile.js" defer></script>
@@ -19,7 +19,7 @@
     <div class="focus-shell">
       <header class="focus-topbar">
         <a class="brand" href="./" aria-label="Return to DOVIA planner">
-          <img class="brand__logo" src="assets/todo-logo-ui.png" alt="" />
+          <img class="brand__logo" src="assets/dovia-list-layers-icon.png" alt="" />
           <span class="brand__name">DOVIA</span>
         </a>
         <p class="focus-topbar__meaning">Daily Organization <span>•</span> Vision <span>•</span> Intent <span>•</span> Action</p>
@@ -76,16 +76,14 @@
 
     <aside class="sticker-float" aria-label="A persistent Noted sticker"><img src="assets/noted-sticker.jpeg" alt="NOTED sticker: a smiling character writing in a notebook." /></aside>
     <div class="focus-confetti" id="focusConfetti" aria-hidden="true"></div>
-    <section class="completion-screen" id="completionScreen" role="dialog" aria-modal="true" aria-labelledby="completionTitle" hidden>
+    <section class="completion-screen" id="completionScreen" role="dialog" aria-modal="true" aria-labelledby="completionCheer" hidden>
       <div class="completion-screen__content">
-        <span class="completion-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
-        <img class="completion-logo" src="assets/todo-logo-ui.png" alt="" />
-        <p class="completion-wordmark" id="completionTitle">DOVIA</p>
-        <p class="completion-meaning">Daily Organization <span>•</span> Vision <span>•</span> Intent <span>•</span> Action</p>
-        <h1 class="completion-cheer" id="completionCheer">برافو!</h1>
-        <p class="completion-message" id="completionMessage">You showed up for yourself. That matters.</p>
+        <div class="completion-trophy" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none"><path d="M37 26h46v26c0 17-10 30-23 30S37 69 37 52V26Z" fill="currentColor"/><path d="M37 34H21v10c0 15 9 23 23 23m39-33h16v10c0 15-9 23-23 23" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 82v15m-17 7h34m-29-7h24" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="m60 35 3.7 7.5 8.3 1.2-6 5.8 1.4 8.2-7.4-3.9-7.4 3.9 1.4-8.2-6-5.8 8.3-1.2L60 35Z" fill="#F4F1E8"/><path d="m22 15 2 4 4 1-4 2-2 4-2-4-4-2 4-1 2-4Zm74 9 1.6 3.2 3.4.5-2.5 2.4.6 3.4-3.1-1.6-3.1 1.6.6-3.4-2.5-2.4 3.4-.5L96 24Z" fill="#D5F0E4"/></svg></div>
+        <p class="completion-kicker">TODAY, YOU SHOWED UP</p>
+        <h1 class="completion-cheer" id="completionCheer">You did it!</h1>
+        <p class="completion-message" id="completionMessage">One more win. One step ahead.</p>
         <p class="completion-task" id="completionTask"></p>
-        <a class="timer-control timer-control--primary completion-return" href="./">Back to your planner</a>
+        <a class="timer-control timer-control--primary completion-return" href="./">Continue <span aria-hidden="true">→</span></a>
       </div>
     </section>
 

@@ -51,7 +51,7 @@ function paintTheme(theme, persist = true) {
   themeToggle.querySelector("path").setAttribute("d", dark
     ? "M12 3v2m0 14v2m-9-9h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42-1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"
     : "M20.3 15.2A8.5 8.5 0 0 1 8.8 3.7 8.5 8.5 0 1 0 20.3 15.2Z");
-  document.querySelector('meta[name="theme-color"]').content = dark ? "#191d19" : "#f6f5ef";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#052F27" : "#F4F1E8";
   if (persist) { try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch {} }
 }
 function showError(title, copy, link = "./") {
@@ -165,8 +165,8 @@ function launchConfetti() {
 }
 function showCelebration() {
   const name = window.DoviaProfile?.getName() || "";
-  document.getElementById("completionCheer").textContent = name ? `برافو يا ${name}!` : "برافو!";
-  document.getElementById("completionMessage").textContent = "You showed up for yourself. That matters. Take a moment to feel proud.";
+  document.getElementById("completionCheer").textContent = name ? `You did it, ${name}!` : "You did it!";
+  document.getElementById("completionMessage").textContent = "One more win. One step ahead.";
   document.getElementById("completionTask").textContent = task ? `Task completed: “${task.text}”` : "Your task is complete.";
   completionScreen.hidden = false;
   launchConfetti();

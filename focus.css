@@ -100,3 +100,21 @@ html[data-theme="dark"] .timer-face { box-shadow: 0 24px 65px rgb(0 0 0 / 24%); 
   .focus-confetti-piece { animation: none; }
   .completion-screen, .completion-check { animation-duration: .01ms; }
 }
+
+
+/* DOVIA celebration screen: trophy, encouragement, and a clear next step */
+.completion-screen { background: rgb(7 61 50 / 97%); color: #F4F1E8; }
+.completion-screen__content { display: flex; align-items: center; flex-direction: column; width: min(100%, 440px); gap: 0; }
+.completion-trophy { display: grid; width: 138px; height: 138px; place-items: center; border: 1px solid rgb(213 240 228 / 18%); border-radius: 40px; background: #0C4A3C; color: #70C6A6; box-shadow: 0 22px 56px rgb(0 0 0 / 16%); animation: trophy-pop 620ms cubic-bezier(.2,.8,.2,1) both; }
+.completion-trophy svg { width: 108px; height: 108px; }
+.completion-kicker { margin: 25px 0 0; color: #70C6A6; font-size: 9px; font-weight: 800; letter-spacing: 1.4px; }
+.completion-cheer { margin: 12px 0 0; color: #F4F1E8; font-family: var(--display); font-size: clamp(38px, 8vw, 58px); font-weight: 800; letter-spacing: -1.8px; line-height: 1.08; }
+.completion-message { margin: 13px 0 0; color: #D5F0E4; font-size: 14px; line-height: 1.65; }
+.completion-task { margin-top: 12px; color: #A8CDBD; font-size: 11px; }
+.completion-return { margin-top: 27px; border-color: #D5F0E4; background: #D5F0E4; color: #073D32; }
+.completion-return:hover { border-color: #70C6A6; background: #70C6A6; }
+.completion-return span { margin-left: 9px; font-size: 16px; }
+html[data-theme="dark"] .completion-screen { background: rgb(3 31 26 / 98%); }
+html[data-theme="dark"] .completion-trophy { border-color: var(--line); background: var(--surface); }
+@keyframes trophy-pop { 0% { transform: translateY(12px) scale(.78); opacity: 0; } 70% { transform: translateY(-4px) scale(1.04); } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .completion-screen, .completion-trophy { animation: none; } }

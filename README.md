@@ -1,20 +1,18 @@
 # DOVIA — To-Do List
 
-DOVIA stands for Daily Organization • Vision • Intent • Action. It is a responsive, browser-only planner for organizing tasks by day, focusing on one task at a time, and celebrating progress.
+DOVIA stands for **Daily Organization • Vision • Intent • Action**. It is a browser-only planner for organizing tasks by day, focusing on one task at a time, and celebrating daily progress.
 
-## Features
+## Page flow and features
 
-- Add tasks, mark them complete, and remove them.
-- Filter tasks by all, to-do, or completed; see live counts and daily progress.
-- Organize tasks by date with the monthly calendar.
-- Open a **dedicated full-page focus session** from any active task.
-- Choose 15, 25, or 45 minutes, or set a custom duration from 1 to 180 minutes.
-- Start, pause, resume, or end a session. A running session survives page refreshes and completes based on its saved end time.
-- Automatically check off the associated task at the end of a focus session, then show a centered DOVIA celebration with the saved name or nickname and a confetti animation.
-- Ask for a name or nickname on first visit; update it later from the header. The greeting profile is saved locally.
+- Start with a welcoming hero; scroll to five feature stories, then the monthly calendar and To-Do List.
+- Add tasks, assign dates, mark them complete, filter the list, and review daily progress.
+- Open a dedicated focus page from any active task. Choose 15, 25, or 45 minutes, or a custom 1–180 minute duration.
+- At the end of a focus session, the task is marked complete and an encouraging trophy celebration appears. Completing the last task for today shows a similar daily-wins screen with a Continue action.
 - Switch between light and dark themes; the choice is remembered on this device.
-- Keep the supplied NOTED sticker visible while scrolling, and show the supplied mascot logo and welcome artwork.
-- Support desktop and mobile layouts, keyboard access, screen-reader labels, empty states, and reduced-motion preferences.
+- Open the optional Portfolio to see a name, selected character photo (if added), current level, completed tasks, daily progress, streak, recent wins, and milestones.
+- No account or setup is required. A nickname and optional character image may be added later from the profile button; the image is resized and stored locally.
+- Tasks and profile data stay in the browser. The app does not send them to a server.
+- The supplied NOTED sticker remains visible while scrolling.
 
 ## Run locally
 
@@ -30,19 +28,19 @@ Then visit <http://localhost:8000>.
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Welcome page, planner, calendar, and task list |
-| `style.css` | Shared brand tokens, planner styling, themes, and profile dialog |
-| `script.js` | Task interactions, filtering, calendar, progress, and persistence |
-| `focus.html` | Dedicated focus-session experience and completion screen |
-| `focus.css` | Full-page timer, responsive focus layout, and celebration styles |
-| `focus.js` | Duration selection, persistent countdown, and automatic task completion |
-| `profile.js` | First-visit name prompt and editable local profile |
-| `assets/noted-sticker.jpeg` | Supplied floating sticker image |
-| `assets/todo-logo-transparent.png` | Full-resolution background-removed mascot logo |
-| `assets/todo-logo-ui.png` | Optimized transparent logo for the header and favicon |
-| `assets/study-welcome.jpeg` | Supplied welcome illustration |
-| `brand-spec.md` | Visual identity, assets, and interaction notes |
+| `index.html` | Landing page, feature stories, calendar, To-Do List, FAQ, and daily celebration |
+| `style.css` | Brand tokens, landing layout, planner styles, themes, profile dialog, and daily celebration |
+| `script.js` | Task interactions, calendar, progress, and persistence |
+| `profile.js` | Optional nickname and local character-photo profile |
+| `portfolio.html` | Optional user progress portfolio |
+| `portfolio.css` / `portfolio.js` | Portfolio design, level, activity, and completion stats |
+| `focus.html` / `focus.css` / `focus.js` | Dedicated focus timer and task-completion celebration |
+| `assets/dovia-list-layers-icon.png` | DOVIA mark |
+| `assets/dovia-study-scene.jpeg` | Hero illustration with planning scene |
+| `assets/features/` | Five compressed feature illustrations |
+| `assets/noted-sticker.jpeg` | Persistent sticker artwork |
+| `brand-spec.md` | Brand identity and page-flow notes |
 
-## Data and privacy
+## Local data
 
-The app does not send tasks or profile data to a server. Tasks stay under the existing `daymark.tasks.v1` local-storage key, and the theme remains under `daymark.theme.v1` to preserve earlier data. The profile name, focus session, and one-time completion handoff use `daymark.profileName.v1`, `daymark.focus.v1`, and `daymark.justCompleted.v1`. A running session is saved with an absolute end time so it can be reconciled after refresh or returning to the planner. Clearing browser site data removes saved tasks, preferences, and profile information. Google Fonts are requested for the display and body typefaces; system fallbacks are included.
+The app reuses `daymark.tasks.v1` and `daymark.theme.v1` to preserve existing browser data. The optional profile uses `daymark.profileName.v1` and `daymark.profileAvatar.v1`; uploaded character images are resized before being stored on-device. Focus sessions and one-time completion notices use `daymark.focus.v1` and `daymark.justCompleted.v1`. Clearing browser site data removes locally saved tasks, preferences, and profile information.

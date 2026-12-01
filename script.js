@@ -157,7 +157,7 @@ function applyTheme(theme, persist = true) {
   themeToggle.querySelector("path").setAttribute("d", dark
     ? "M12 3v2m0 14v2m-9-9h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42-1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"
     : "M20.3 15.2A8.5 8.5 0 0 1 8.8 3.7 8.5 8.5 0 1 0 20.3 15.2Z");
-  document.querySelector('meta[name="theme-color"]').content = dark ? "#191d19" : "#f6f5ef";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#052F27" : "#F4F1E8";
   if (persist) { try { localStorage.setItem(THEME_KEY, normalized); } catch {} }
 }
 function launchConfetti() {
@@ -180,13 +180,43 @@ function showToast(title, message, celebrate = false) {
   if (celebrate) launchConfetti();
   toastTimeout = setTimeout(() => { toast.classList.remove("is-visible"); setTimeout(() => { toast.hidden = true; }, 220); }, 5200);
 }
+function isDayComplete(dayKey) {
+  const dayTasks = tasks.filter((task) => task.date === dayKey);
+  return dayTasks.length > 0 && dayTasks.every((task) => task.completed);
+}
+function showDailyWin() {
+  const screen = document.getElementById("dailyWinScreen");
+  if (!screen) return;
+  const name = window.DoviaProfile?.getName?.();
+  const completedCount = tasks.filter((task) => task.date === todayKey && task.completed).length;
+  document.getElementById("dailyWinTitle").textContent = name ? `You did it, ${name}!` : "You did it!";
+  document.getElementById("dailyWinMessage").textContent = "One more win. One step ahead.";
+  document.getElementById("dailyWinDetail").textContent = `${completedCount} ${completedCount === 1 ? "task completed" : "tasks completed"} today. Take a moment to feel proud.`;
+  screen.hidden = false;
+  launchConfetti();
+  document.getElementById("dailyWinContinue")?.focus({ preventScroll: true });
+}
+document.getElementById("dailyWinContinue")?.addEventListener("click", () => {
+  document.getElementById("dailyWinScreen").hidden = true;
+  const heading = document.getElementById("listHeading");
+  heading?.focus({ preventScroll: true });
+});
+document.getElementById("dailyWinScreen")?.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    document.getElementById("dailyWinScreen").hidden = true;
+    document.getElementById("listHeading")?.focus({ preventScroll: true });
+  }
+});
 function consumeCompletionNotice() {
   try {
     const notice = JSON.parse(localStorage.getItem(COMPLETION_NOTICE_KEY) || "null");
     if (!notice || typeof notice.taskId !== "string") return;
     localStorage.removeItem(COMPLETION_NOTICE_KEY);
     const task = tasks.find((item) => item.id === notice.taskId);
-    if (task) setTimeout(() => showToast("Focus session complete", `“${task.text}” is checked off. You did it!`, true), 450);
+    if (task) setTimeout(() => {
+      if (task.date === todayKey && isDayComplete(todayKey)) showDailyWin();
+      else showToast("Focus session complete", `“${task.text}” is checked off. You did it!`, true);
+    }, 450);
   } catch {}
 }
 function syncTasksFromStorage() {
@@ -210,8 +240,14 @@ taskList.addEventListener("click", (event) => {
   const entry = button.closest("[data-task-id]"); const task = tasks.find((item) => item.id === entry?.dataset.taskId); if (!task) return;
   if (button.dataset.action === "focus") { window.location.href = `focus.html?task=${encodeURIComponent(task.id)}`; return; }
   if (button.dataset.action === "toggle") {
+    const wasTodayComplete = isDayComplete(todayKey);
     task.completed = !task.completed;
-    if (task.completed) { clearFocusFor(task.id); saveTasks(); renderCalendar(); renderTasks(); showToast("Beautifully done!", `You completed “${task.text}”. Take a moment to feel proud.`, true); return; }
+    if (task.completed) {
+      clearFocusFor(task.id); saveTasks(); renderCalendar(); renderTasks();
+      if (task.date === todayKey && !wasTodayComplete && isDayComplete(todayKey)) showDailyWin();
+      else showToast("Done and dusted!", `You completed “${task.text}”. Take a moment to feel proud.`, true);
+      return;
+    }
   } else if (button.dataset.action === "delete") { clearFocusFor(task.id); tasks = tasks.filter((item) => item.id !== task.id); }
   else return;
   saveTasks(); renderCalendar(); renderTasks();
