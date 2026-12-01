@@ -165,3 +165,28 @@ kbd { padding: 2px 5px; border: 1px solid #e4e4da; border-radius: 4px; backgroun
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.sticker-float {
+  position: fixed;
+  right: 24px;
+  bottom: 22px;
+  z-index: 5;
+  width: clamp(88px, 12vw, 132px);
+  pointer-events: none;
+  transform: rotate(3deg);
+}
+.sticker-float img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid rgb(255 255 255 / 88%);
+  border-radius: 24px;
+  box-shadow: 0 10px 28px rgb(32 42 35 / 17%);
+}
+@media (max-width: 720px) {
+  .sticker-float { right: 15px; bottom: 16px; width: 94px; }
+}
+@media (max-width: 460px) {
+  .sticker-float { right: 10px; bottom: 11px; width: 76px; }
+  .sticker-float img { border-width: 2px; border-radius: 17px; }
+}

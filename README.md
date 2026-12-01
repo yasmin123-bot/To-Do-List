@@ -10,6 +10,7 @@ A focused, responsive task list for planning the day one step at a time. Daymark
 - Keep tasks between visits with browser `localStorage`.
 - Use the interface on desktop and mobile, with keyboard and screen-reader support.
 - Respect reduced-motion preferences and provide clear empty states.
+- Keep the supplied “NOTED” sticker visible as a small floating element while scrolling.
 
 ## Run locally
 
@@ -29,6 +30,7 @@ Then visit <http://localhost:8000>.
 | `style.css` | Responsive styles and design tokens |
 | `script.js` | Task interactions, filtering, progress, and persistence |
 | `favicon.svg` | Browser tab icon |
+| `assets/noted-sticker.jpeg` | Supplied floating sticker image |
 
 ## Data and privacy
 
