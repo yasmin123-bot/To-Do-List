@@ -91,6 +91,7 @@ function renderTimer() {
 }
 function startTimer() {
   if (!session || session.status === "complete") return;
+  window.DoviaSounds?.unlock();
   if (session.status === "paused") {
     session.endTime = Date.now() + session.remainingSeconds * 1000;
   } else {
@@ -129,7 +130,9 @@ function finishSession() {
     tasks = storedTasks; task = completedTask;
     try { localStorage.setItem(COMPLETION_NOTICE_KEY, JSON.stringify({ taskId: task.id, at: Date.now() })); } catch {}
   }
-  saveSession(); renderTimer(); showCelebration();
+  saveSession(); renderTimer();
+  window.DoviaSounds?.timerComplete();
+  showCelebration();
 }
 function launchConfetti() {
   const layer = document.getElementById("focusConfetti");

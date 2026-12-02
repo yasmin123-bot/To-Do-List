@@ -1,6 +1,6 @@
 # DOVIA — brand and page structure
 
-DOVIA means **Daily Organization • Vision • Intent • Action**. The visual direction follows the latest supplied DOVIA symbol and centered-navigation reference: a dark-only deep-green canvas, warm-cream text, mint details, a staged first-visit welcome, a feature story on scroll, then the working planner.
+DOVIA means **Daily Organization • Vision • Intent • Action**. The visual direction follows the latest supplied DOVIA symbol and centered-navigation reference: deep-green and warm-cream dark mode, a light paper-and-emerald mode, mint details, a staged first-visit welcome, a feature story on scroll, then the working planner.
 
 ## Identity assets
 
@@ -9,6 +9,7 @@ DOVIA means **Daily Organization • Vision • Intent • Action**. The visual 
 - DOVIA symbol used in the onboarding header, homepage, Portfolio, focus page, and favicon: `assets/dovia-logo-mark.png`
 - Homepage planning illustration (notebook, focus timer, and coffee): `assets/dovia-planner-illustration.png`
 - Dark-green-background variation used to blend the planner illustration into the hero without a surrounding card: `assets/dovia-planner-illustration-dark-solid.png`
+- Clear, user-supplied illustration used for the light theme: `assets/dovia-planner-illustration-light.jpeg`
 - Six supplied selectable characters (3 boys + 3 girls): `assets/characters/`
 - Five feature illustrations: `assets/features/`
 - Existing supplied mascot and NOTED sticker: `assets/todo-logo-ui.png`, `assets/todo-logo-transparent.png`, `assets/todo-logo.jpeg`, and `assets/noted-sticker.jpeg`
@@ -22,7 +23,7 @@ DOVIA means **Daily Organization • Vision • Intent • Action**. The visual 
 - Mint Green: `#70C6A6`
 - Cream: `#F4F1E8`
 - Light Mint: `#D5F0E4`
-- Dark-only palette: deep green `#052F27` page, `#073D32` surfaces, warm cream `#F4F1E8` text, mint `#70C6A6` accents, and light mint `#D5F0E4` for readable emphasis. The UI has no light-theme control; foregrounds on dark surfaces remain cream or pale mint.
+- Dark palette: deep green `#052F27` page, `#073D32` surfaces, warm cream `#F4F1E8` text, mint `#70C6A6` accents, and light mint `#D5F0E4` for readable emphasis. Light palette: warm paper backgrounds, emerald text and controls, and soft mint illustration accents.
 
 ## First-visit flow and page structure
 

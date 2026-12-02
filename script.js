@@ -294,6 +294,7 @@ taskList.addEventListener("click", (event) => {
     const wasTodayComplete = isDayComplete(todayKey);
     task.completed = !task.completed;
     if (task.completed) {
+      window.DoviaSounds?.taskComplete();
       clearFocusFor(task.id); saveTasks(); renderCalendar(); renderTasks();
       if (task.date === todayKey && !wasTodayComplete && isDayComplete(todayKey)) showDailyWin();
       else showToast("Done and dusted!", `You completed “${task.text}”. Take a moment to feel proud.`, true);
