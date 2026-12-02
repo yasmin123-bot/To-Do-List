@@ -3,32 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#F4F1E8" />
+    <meta name="theme-color" content="#052F27" />
     <meta name="description" content="A dedicated DOVIA focus session for one task at a time." />
     <title>Focus — DOVIA</title>
     <script>
-      try { document.documentElement.dataset.theme = localStorage.getItem("daymark.theme.v1") || "light"; } catch {}
+      try {
+        const language = localStorage.getItem("dovia.language.v1") === "ar" ? "ar" : "en";
+        const theme = localStorage.getItem("daymark.theme.v1") === "light" ? "light" : "dark";
+        document.documentElement.lang = language;
+        document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+        document.documentElement.dataset.theme = theme;
+      } catch { document.documentElement.dataset.theme = "dark"; }
     </script>
-    <link rel="icon" href="assets/dovia-list-layers-icon.png" type="image/png" />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="focus.css" />
-    <script src="profile.js" defer></script>
-    <script src="focus.js" defer></script>
+    <link rel="icon" href="assets/dovia-logo-mark.png?v=20261202-logo" type="image/png" />
+    <link rel="stylesheet" href="style.css?v=20261202-locale-theme-r8" />
+    <link rel="stylesheet" href="focus.css?v=20261202-locale-theme-r8" />
+    <script src="preferences.js?v=20261202-locale-theme-r8" defer></script>
+    <script src="profile.js?v=20261203-locale-theme-r8" defer></script>
+    <script src="focus.js?v=20261202-locale-theme-r8" defer></script>
   </head>
   <body class="focus-page">
     <div class="focus-shell">
       <header class="focus-topbar">
         <a class="brand" href="./" aria-label="Return to DOVIA planner">
-          <img class="brand__logo" src="assets/dovia-list-layers-icon.png" alt="" />
+          <img class="brand__logo" src="assets/dovia-logo-mark.png?v=20261202-logo" alt="" />
           <span class="brand__name">DOVIA</span>
         </a>
         <p class="focus-topbar__meaning">Daily Organization <span>•</span> Vision <span>•</span> Intent <span>•</span> Action</p>
         <div class="focus-topbar__tools">
           <button class="profile-button" id="profileButton" type="button" aria-label="Set your name">Your name</button>
-          <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.3 15.2A8.5 8.5 0 0 1 8.8 3.7 8.5 8.5 0 1 0 20.3 15.2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            <span id="themeLabel">Dark mode</span>
-          </button>
+          <div class="preference-controls" aria-label="Display preferences">
+            <button class="preference-toggle language-toggle" type="button" data-language-toggle>العربية</button>
+            <button class="preference-toggle theme-toggle" type="button" data-theme-toggle><span aria-hidden="true" data-theme-icon>☼</span><span data-theme-label>Light</span></button>
+          </div>
         </div>
       </header>
 

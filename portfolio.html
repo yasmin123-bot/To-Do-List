@@ -3,26 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#F4F1E8" />
+    <meta name="theme-color" content="#052F27" />
     <meta name="description" content="Your personal DOVIA portfolio: a clear view of your tasks, consistency, and progress." />
     <meta property="og:title" content="My Portfolio — DOVIA" />
     <meta property="og:description" content="A personal space to see your DOVIA progress, one small step at a time." />
     <title>My Portfolio — DOVIA</title>
     <script>
-      try { document.documentElement.dataset.theme = localStorage.getItem("daymark.theme.v1") || "light"; } catch {}
+      try {
+        const language = localStorage.getItem("dovia.language.v1") === "ar" ? "ar" : "en";
+        const theme = localStorage.getItem("daymark.theme.v1") === "light" ? "light" : "dark";
+        document.documentElement.lang = language;
+        document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+        document.documentElement.dataset.theme = theme;
+      } catch { document.documentElement.dataset.theme = "dark"; }
     </script>
-    <link rel="icon" href="assets/dovia-list-layers-icon.png" type="image/png" />
-    <link rel="stylesheet" href="style.css?v=20261202" />
-    <link rel="stylesheet" href="portfolio.css?v=20261202" />
-    <script src="profile.js?v=20261202" defer></script>
-    <script src="portfolio.js?v=20261202" defer></script>
+    <link rel="icon" href="assets/dovia-logo-mark.png?v=20261202-logo" type="image/png" />
+    <link rel="stylesheet" href="style.css?v=20261202-locale-theme-r8" />
+    <link rel="stylesheet" href="portfolio.css?v=20261202-locale-theme-r8" />
+    <script src="preferences.js?v=20261202-locale-theme-r8" defer></script>
+    <script src="profile.js?v=20261203-locale-theme-r8" defer></script>
+    <script src="portfolio.js?v=20261202-locale-theme-r8" defer></script>
   </head>
   <body class="portfolio-page">
     <div class="portfolio-layout">
       <aside class="portfolio-sidebar" aria-label="DOVIA navigation">
         <a class="portfolio-brand" href="./" aria-label="DOVIA home">
-          <img src="assets/dovia-list-layers-icon.png" alt="" />
-          <span>DOVIA<small>PERSONAL PLANNER</small></span>
+          <img src="assets/dovia-logo-mark.png?v=20261202-logo" alt="" />
+          <span>DOVIA<small>Daily Organization • Vision • Intent • Action</small></span>
         </a>
         <p class="portfolio-nav-label">YOUR SPACE</p>
         <nav class="portfolio-nav">
@@ -45,12 +52,12 @@
         <header class="portfolio-topbar">
           <div class="portfolio-breadcrumb"><span>PERSONAL SPACE</span><span aria-hidden="true">/</span><strong>MY PORTFOLIO</strong></div>
           <div class="portfolio-topbar__actions">
+            <div class="preference-controls" aria-label="Display preferences">
+              <button class="preference-toggle language-toggle" type="button" data-language-toggle>العربية</button>
+              <button class="preference-toggle theme-toggle" type="button" data-theme-toggle><span aria-hidden="true" data-theme-icon>☼</span><span data-theme-label>Light</span></button>
+            </div>
             <a class="portfolio-planner-link" href="./#planner">Open planner <span aria-hidden="true">↗</span></a>
             <button class="profile-button portfolio-edit" id="profileButton" type="button" aria-label="Edit your nickname and character">Edit profile</button>
-            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.3 15.2A8.5 8.5 0 0 1 8.8 3.7 8.5 8.5 0 1 0 20.3 15.2Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
-              <span id="themeLabel">Dark mode</span>
-            </button>
           </div>
         </header>
 
@@ -152,10 +159,12 @@
       <form class="name-dialog__form" id="nameForm">
         <p class="eyebrow">A LITTLE PERSONAL TOUCH</p>
         <h2 id="nameDialogTitle">Make your space yours.</h2>
-        <p class="name-dialog__copy">Your name and character photo are optional. They stay on this device and personalize your Portfolio.</p>
+        <p class="name-dialog__copy">Your nickname and character are optional. They stay in this browser and personalize your Portfolio—no account is created.</p>
         <label for="nameInput">Name or nickname</label>
-        <input id="nameInput" name="name" type="text" maxlength="40" autocomplete="nickname" placeholder="e.g. Kooty" required />
-        <label for="avatarInput">Character photo <span class="optional-label">(optional)</span></label>
+        <input id="nameInput" name="name" type="text" maxlength="40" autocomplete="nickname" placeholder="e.g. Kooty" />
+        <p class="avatar-picker-label">Choose a character <span class="optional-label">(optional)</span></p>
+        <div class="character-gallery character-gallery--dialog" id="profileAvatarGallery" data-avatar-gallery aria-label="Choose a character"></div>
+        <label for="avatarInput">Or upload a photo <span class="optional-label">(optional)</span></label>
         <div class="avatar-upload-row"><div class="avatar-preview" id="avatarPreview"><span id="avatarPreviewInitial">D</span><img id="avatarPreviewImage" alt="Selected character preview" hidden /></div><div class="avatar-upload-actions"><input id="avatarInput" type="file" accept="image/*" aria-describedby="avatarHelp avatarStatus" /><p id="avatarHelp" class="avatar-help">Choose a character image from your device. It stays on this device.</p><button class="avatar-remove" id="removeAvatar" type="button" hidden>Remove photo</button><p class="avatar-status" id="avatarStatus" role="status" aria-live="polite"></p></div></div>
         <div class="name-dialog__actions"><button class="name-dialog__cancel" id="cancelName" type="button">Skip for now</button><button class="name-dialog__save" type="submit">Save profile</button></div>
       </form>

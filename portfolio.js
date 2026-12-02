@@ -1,7 +1,6 @@
 (() => {
   const KEYS = {
     tasks: "daymark.tasks.v1",
-    theme: "daymark.theme.v1",
     completedDays: "daymark.completedDays.v1",
     name: "daymark.profileName.v1",
     avatar: "daymark.profileAvatar.v1",
@@ -20,7 +19,7 @@
   const todayKey = dateKey(today);
   const formatDate = (key, options = { month: "short", day: "numeric" }) => {
     const date = parseDateKey(key);
-    return date ? new Intl.DateTimeFormat("en", options).format(date) : "Date unavailable";
+    return date ? new Intl.DateTimeFormat(window.DoviaPrefs?.locale?.() || "en", options).format(date) : "Date unavailable";
   };
   const loadTasks = () => {
     try {
@@ -56,8 +55,8 @@
     const name = escapeLabel(window.DoviaProfile?.getName?.() || read(KEYS.name, "").trim()) || "Your name";
     const avatarId = window.DoviaProfile?.getAvatar?.() || read(KEYS.avatar, "");
     const avatarLabel = window.DoviaProfile?.getAvatarLabel?.(avatarId) || "No character selected";
-    document.getElementById("headingName").textContent = name === "Your name" ? "friend" : name;
-    document.getElementById("profileName").textContent = name;
+    document.getElementById("headingName").textContent = name === "Your name" ? (window.DoviaPrefs?.t?.("friend") || "friend") : name;
+    document.getElementById("profileName").textContent = name === "Your name" ? (window.DoviaPrefs?.t?.("Your name") || name) : name;
     document.getElementById("profileCharacter").textContent = avatarLabel;
     const picture = document.getElementById("profileAvatar");
     const imageSource = window.DoviaProfile?.getAvatarSrc?.(avatarId) || "";
@@ -82,7 +81,11 @@
       picture.prepend(image);
     }
     const button = document.getElementById("profileButton");
-    if (button) button.setAttribute("aria-label", `Edit profile for ${name}`);
+    if (button) {
+      const spokenName = name === "Your name" && window.DoviaPrefs?.language?.() === "ar" ? (window.DoviaPrefs?.t?.(name) || name) : name;
+      const label = `Edit profile for ${spokenName}`;
+      button.setAttribute("aria-label", window.DoviaPrefs?.t?.(label) || label);
+    }
   }
 
   function renderActivity(tasks) {
@@ -106,7 +109,8 @@
       bar.style.height = count ? `${Math.max(12, Math.round(count / max * 100))}%` : "3px";
       track.append(bar);
       const label = document.createElement("span"); label.className = "activity-day__label";
-      label.textContent = formatDate(key, { weekday: "short" }).slice(0, 2);
+      const weekdayStyle = window.DoviaPrefs?.language?.() === "ar" ? "narrow" : "short";
+      label.textContent = formatDate(key, { weekday: weekdayStyle }).slice(0, 2);
       day.append(value, track, label); root.append(day);
     });
     const total = [...counts.values()].reduce((sum, count) => sum + count, 0);
@@ -166,7 +170,7 @@
     const todayDone = todayTasks.filter((task) => task.completed).length;
     const todayRate = todayTasks.length ? Math.round(todayDone / todayTasks.length * 100) : 0;
 
-    document.getElementById("portfolioDate").textContent = new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric" }).format(today).toUpperCase();
+    document.getElementById("portfolioDate").textContent = new Intl.DateTimeFormat(window.DoviaPrefs?.locale?.() || "en", { weekday: "long", month: "long", day: "numeric" }).format(today).toUpperCase();
     document.getElementById("todayPanelDate").textContent = formatDate(todayKey, { month: "short", day: "numeric" });
     document.getElementById("statCompleted").textContent = String(doneTasks.length);
     const level = Math.floor(doneTasks.length / 5) + 1;
@@ -191,29 +195,11 @@
     renderProfile(); renderActivity(tasks); renderRecent(doneTasks); renderRewards(doneTasks, activeStreak, completionDays);
   }
 
-  function applyTheme(theme, persist = true) {
-    const dark = theme === "dark";
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-    const toggle = document.getElementById("themeToggle");
-    toggle.setAttribute("aria-pressed", String(dark));
-    toggle.setAttribute("aria-label", `Switch to ${dark ? "light" : "dark"} mode`);
-    document.getElementById("themeLabel").textContent = `${dark ? "Light" : "Dark"} mode`;
-    toggle.querySelector("path").setAttribute("d", dark
-      ? "M12 3v2m0 14v2m-9-9h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42-1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"
-      : "M20.3 15.2A8.5 8.5 0 0 1 8.8 3.7 8.5 8.5 0 1 0 20.3 15.2Z");
-    document.querySelector('meta[name="theme-color"]').content = dark ? "#052F27" : "#F4F1E8";
-    if (persist) { try { localStorage.setItem(KEYS.theme, dark ? "dark" : "light"); } catch {} }
-  }
-
-  let savedTheme = "light";
-  try { savedTheme = localStorage.getItem(KEYS.theme) || document.documentElement.dataset.theme || "light"; } catch {}
-  applyTheme(savedTheme, false);
-  document.getElementById("themeToggle").addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
   window.addEventListener("storage", (event) => {
     if ([KEYS.tasks, KEYS.completedDays, KEYS.name, KEYS.avatar].includes(event.key)) render();
-    if (event.key === KEYS.theme && event.newValue) applyTheme(event.newValue, false);
   });
   window.addEventListener("pageshow", render);
   window.addEventListener("dovia:profile-updated", render);
+  window.addEventListener("dovia:preferences-change", render);
   render();
 })();

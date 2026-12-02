@@ -1,5 +1,4 @@
 const TASKS_KEY = "daymark.tasks.v1";
-const THEME_KEY = "daymark.theme.v1";
 const FOCUS_KEY = "daymark.focus.v1";
 const COMPLETION_NOTICE_KEY = "daymark.justCompleted.v1";
 const taskId = new URLSearchParams(window.location.search).get("task");
@@ -13,7 +12,6 @@ const endSessionButton = document.getElementById("endSession");
 const durationPicker = document.getElementById("durationPicker");
 const customMinutes = document.getElementById("customMinutes");
 const completionScreen = document.getElementById("completionScreen");
-const themeToggle = document.getElementById("themeToggle");
 let tasks = loadTasks();
 let task = tasks.find((item) => item.id === taskId) || null;
 let session = loadSession();
@@ -41,18 +39,6 @@ function saveSession() {
 function formatClock(total) {
   const safe = Math.max(0, Math.floor(total));
   return `${String(Math.floor(safe / 60)).padStart(2, "0")}:${String(safe % 60).padStart(2, "0")}`;
-}
-function paintTheme(theme, persist = true) {
-  const dark = theme === "dark";
-  document.documentElement.dataset.theme = dark ? "dark" : "light";
-  themeToggle.setAttribute("aria-pressed", String(dark));
-  themeToggle.setAttribute("aria-label", `Switch to ${dark ? "light" : "dark"} mode`);
-  document.getElementById("themeLabel").textContent = `${dark ? "Light" : "Dark"} mode`;
-  themeToggle.querySelector("path").setAttribute("d", dark
-    ? "M12 3v2m0 14v2m-9-9h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42-1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"
-    : "M20.3 15.2A8.5 8.5 0 0 1 8.8 3.7 8.5 8.5 0 1 0 20.3 15.2Z");
-  document.querySelector('meta[name="theme-color"]').content = dark ? "#052F27" : "#F4F1E8";
-  if (persist) { try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch {} }
 }
 function showError(title, copy, link = "./") {
   focusContent.hidden = true;
@@ -211,15 +197,12 @@ durationPicker.addEventListener("click", (event) => {
 document.getElementById("setCustom").addEventListener("click", () => {
   const value = Number(customMinutes.value);
   if (!customMinutes.reportValidity()) return;
-  if (!Number.isInteger(value) || value < 1 || value > 180) { customMinutes.setCustomValidity("Choose a duration from 1 to 180 minutes."); customMinutes.reportValidity(); customMinutes.setCustomValidity(""); return; }
+  if (!Number.isInteger(value) || value < 1 || value > 180) { customMinutes.setCustomValidity(window.DoviaPrefs?.t?.("Choose a duration from 1 to 180 minutes.") || "Choose a duration from 1 to 180 minutes."); customMinutes.reportValidity(); customMinutes.setCustomValidity(""); return; }
   setDuration(value);
 });
 customMinutes.addEventListener("input", () => customMinutes.setCustomValidity(""));
 startPauseButton.addEventListener("click", () => session?.status === "running" ? pauseTimer() : startTimer());
 endSessionButton.addEventListener("click", endSession);
-themeToggle.addEventListener("click", () => paintTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
-let savedTheme = "light"; try { savedTheme = localStorage.getItem(THEME_KEY) || document.documentElement.dataset.theme || "light"; } catch {}
-paintTheme(savedTheme, false);
 window.addEventListener("pagehide", () => { if (session?.status === "running") saveSession(); });
 window.addEventListener("storage", (event) => {
   if (event.key === TASKS_KEY && taskId) {

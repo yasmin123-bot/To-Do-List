@@ -1,5 +1,4 @@
 const STORAGE_KEY = "daymark.tasks.v1";
-const THEME_KEY = "daymark.theme.v1";
 const FOCUS_KEY = "daymark.focus.v1";
 const COMPLETION_NOTICE_KEY = "daymark.justCompleted.v1";
 
@@ -14,7 +13,6 @@ const emptyCopy = document.getElementById("emptyCopy");
 const clearCompletedButton = document.getElementById("clearCompleted");
 const calendarGrid = document.getElementById("calendarGrid");
 const filterButtons = [...document.querySelectorAll("[data-filter]")];
-const themeToggle = document.getElementById("themeToggle");
 let activeFilter = "all";
 let selectedDate = todayKey;
 let currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -34,7 +32,7 @@ function isDateKey(value) {
   return toDateKey(fromDateKey(value)) === value;
 }
 function formatDate(key, options) {
-  return new Intl.DateTimeFormat("en", options).format(fromDateKey(key));
+  return new Intl.DateTimeFormat(window.DoviaPrefs?.locale?.() || "en", options).format(fromDateKey(key));
 }
 function loadTasks() {
   try {
@@ -69,7 +67,7 @@ function clearFocusFor(taskId) {
   }
 }
 function renderCalendar() {
-  document.getElementById("monthLabel").textContent = new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(currentMonth);
+  document.getElementById("monthLabel").textContent = new Intl.DateTimeFormat(window.DoviaPrefs?.locale?.() || "en", { month: "long", year: "numeric" }).format(currentMonth);
   const taskCounts = new Map();
   for (const task of tasks) taskCounts.set(task.date, (taskCounts.get(task.date) || 0) + 1);
   const first = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
@@ -83,7 +81,12 @@ function renderCalendar() {
     const button = document.createElement("button"); button.type = "button"; button.className = "calendar-day";
     if (!current) button.classList.add("is-outside-month"); if (todayCell) button.classList.add("is-today"); if (selected) button.classList.add("is-selected");
     button.dataset.calendarDate = key; button.setAttribute("aria-pressed", String(selected));
-    button.setAttribute("aria-label", `${formatDate(key, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}${todayCell ? ", today" : ""}${count ? `, ${count} ${count === 1 ? "task" : "tasks"}` : ""}`);
+    const prefs = window.DoviaPrefs;
+    const currentLanguage = prefs?.language?.() || "en";
+    const parts = [formatDate(key, { weekday: "long", month: "long", day: "numeric", year: "numeric" })];
+    if (todayCell) parts.push(prefs?.t?.("today") || "today");
+    if (count) parts.push(`${new Intl.NumberFormat(prefs?.locale?.() || "en").format(count)} ${prefs?.t?.(count === 1 ? "task" : "tasks") || (count === 1 ? "task" : "tasks")}`);
+    button.setAttribute("aria-label", parts.join(currentLanguage === "ar" ? "، " : ", "));
     const number = document.createElement("span"); number.className = "calendar-day__number"; number.textContent = String(date.getDate()); button.append(number);
     if (count) { const dot = document.createElement("span"); dot.className = "calendar-day__dot"; dot.setAttribute("aria-hidden", "true"); button.append(dot); }
     calendarGrid.append(button);
@@ -99,7 +102,8 @@ function renderTasks() {
   const percentage = dayTasks.length ? Math.round(completedCount / dayTasks.length * 100) : 0;
   const visible = dayTasks.filter((task) => activeFilter === "active" ? !task.completed : activeFilter === "completed" ? task.completed : true);
   const selectedLabel = selectedDate === todayKey ? "Today" : formatDate(selectedDate, { weekday: "long", month: "long", day: "numeric" });
-  document.getElementById("todayDate").textContent = selectedLabel.toUpperCase();
+  const todayDateLabel = document.getElementById("todayDate");
+  if (todayDateLabel) todayDateLabel.textContent = selectedLabel.toUpperCase();
   document.getElementById("tasksHeading").textContent = selectedDate === todayKey ? "Let’s make today count." : `Plan for ${formatDate(selectedDate, { weekday: "long", month: "short", day: "numeric" })}`;
   document.getElementById("listHeading").textContent = selectedDate === todayKey ? "Today’s tasks" : `Tasks for ${formatDate(selectedDate, { weekday: "short", month: "short", day: "numeric" })}`;
   document.getElementById("taskDateLabel").textContent = selectedDate === todayKey ? "YOUR LIST · TODAY" : `YOUR LIST · ${formatDate(selectedDate, { month: "short", day: "numeric" }).toUpperCase()}`;
@@ -122,8 +126,11 @@ function renderTasks() {
     const check = document.createElement("button"); check.type = "button"; check.className = "task-check"; check.dataset.action = "toggle";
     check.setAttribute("role", "checkbox"); check.setAttribute("aria-checked", String(task.completed));
     check.setAttribute("aria-label", `${task.completed ? "Mark as to do" : "Mark as done"}: ${task.text}`); check.append(makeIcon("m5 12 4 4L19 6"));
-    const label = document.createElement("span"); label.className = "task-text"; label.textContent = task.text;
+    const label = document.createElement(task.completed ? "span" : "a"); label.className = "task-text"; label.textContent = task.text;
     if (!task.completed) {
+      label.href = `focus.html?task=${encodeURIComponent(task.id)}`;
+      label.classList.add("task-text--link");
+      label.setAttribute("aria-label", `Open the focus timer for ${task.text}`);
       const focus = document.createElement("button"); focus.type = "button"; focus.className = "focus-button"; focus.dataset.action = "focus";
       focus.setAttribute("aria-label", `${focusSession?.taskId === task.id && ["running", "paused"].includes(focusSession.status) ? "Return to" : "Open"} focus session for ${task.text}`);
       focus.append(makeIcon("M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"));
@@ -148,17 +155,6 @@ function setFilter(filter) {
   activeFilter = filter;
   filterButtons.forEach((button) => { const selected = button.dataset.filter === filter; button.classList.toggle("is-active", selected); button.setAttribute("aria-pressed", String(selected)); });
   renderTasks();
-}
-function applyTheme(theme, persist = true) {
-  const dark = theme === "dark"; const normalized = dark ? "dark" : "light";
-  document.documentElement.dataset.theme = normalized;
-  themeToggle.setAttribute("aria-pressed", String(dark)); themeToggle.setAttribute("aria-label", `Switch to ${dark ? "light" : "dark"} mode`);
-  document.getElementById("themeLabel").textContent = `${dark ? "Light" : "Dark"} mode`;
-  themeToggle.querySelector("path").setAttribute("d", dark
-    ? "M12 3v2m0 14v2m-9-9h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42-1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"
-    : "M20.3 15.2A8.5 8.5 0 0 1 8.8 3.7 8.5 8.5 0 1 0 20.3 15.2Z");
-  document.querySelector('meta[name="theme-color"]').content = dark ? "#052F27" : "#F4F1E8";
-  if (persist) { try { localStorage.setItem(THEME_KEY, normalized); } catch {} }
 }
 function launchConfetti() {
   const layer = document.getElementById("confettiLayer");
@@ -225,10 +221,65 @@ function syncTasksFromStorage() {
   consumeCompletionNotice();
 }
 
-taskForm.addEventListener("submit", (event) => {
-  event.preventDefault(); const text = taskInput.value.trim(); if (!text) { taskInput.focus(); return; }
-  tasks.unshift({ id: crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`, text, completed: false, date: selectedDate });
-  taskInput.value = ""; setFilter("all"); saveTasks(); renderCalendar(); taskInput.focus();
+let topbarUpdateQueued = false;
+function syncTopbarBackground() {
+  const topbar = document.getElementById("top");
+  if (!topbar) return;
+  const boundary = topbar.getBoundingClientRect().bottom + 1;
+  const sections = [...document.querySelectorAll("main > section")];
+  const visibleSection = sections.find((section) => {
+    const bounds = section.getBoundingClientRect();
+    return bounds.top <= boundary && bounds.bottom > boundary;
+  });
+  let background = visibleSection ? getComputedStyle(visibleSection).backgroundColor : "";
+  if (!background || background === "transparent" || /^rgba\([^)]*,\s*0(?:\.0+)?\)$/.test(background)) {
+    const bodyBackground = getComputedStyle(document.body).backgroundColor;
+    background = bodyBackground && bodyBackground !== "transparent" && !/^rgba\([^)]*,\s*0(?:\.0+)?\)$/.test(bodyBackground)
+      ? bodyBackground
+      : getComputedStyle(document.documentElement).backgroundColor || "rgb(244, 241, 232)";
+  }
+  topbar.style.setProperty("--topbar-current-bg", background);
+  const channels = background.match(/[\d.]+/g)?.slice(0, 3).map(Number) || [];
+  if (channels.length === 3) {
+    const linear = channels.map((channel) => {
+      const value = channel / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    const luminance = .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
+    topbar.dataset.surface = luminance < .22 ? "strong" : "base";
+  }
+}
+function queueTopbarBackgroundSync() {
+  if (topbarUpdateQueued) return;
+  topbarUpdateQueued = true;
+  requestAnimationFrame(() => {
+    topbarUpdateQueued = false;
+    syncTopbarBackground();
+  });
+}
+window.addEventListener("scroll", queueTopbarBackgroundSync, { passive: true });
+window.addEventListener("resize", queueTopbarBackgroundSync);
+window.addEventListener("dovia:onboarding-complete", queueTopbarBackgroundSync);
+
+function addTaskFromInput() {
+  const text = taskInput.value.trim();
+  if (!text) { taskInput.focus(); return false; }
+  const taskId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  tasks.unshift({ id: taskId, text, completed: false, date: selectedDate });
+  taskInput.value = "";
+  setFilter("all");
+  saveTasks();
+  renderCalendar();
+  taskInput.focus();
+  return true;
+}
+taskForm.addEventListener("submit", (event) => { event.preventDefault(); addTaskFromInput(); });
+taskInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.isComposing) { event.preventDefault(); addTaskFromInput(); }
+});
+taskForm.querySelector('button[type="submit"]')?.addEventListener("click", (event) => {
+  event.preventDefault();
+  addTaskFromInput();
 });
 filterButtons.forEach((button) => button.addEventListener("click", () => setFilter(button.dataset.filter)));
 calendarGrid.addEventListener("click", (event) => { const button = event.target.closest("button[data-calendar-date]"); if (button) selectDate(button.dataset.calendarDate); });
@@ -257,11 +308,19 @@ clearCompletedButton.addEventListener("click", () => {
   removed.forEach((task) => clearFocusFor(task.id));
   tasks = tasks.filter((task) => task.date !== selectedDate || !task.completed); saveTasks(); renderCalendar(); renderTasks();
 });
-themeToggle.addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
 document.getElementById("dismissToast").addEventListener("click", () => {
   const toast = document.getElementById("celebrationToast"); clearTimeout(toastTimeout); toastTimeout = null; toast.classList.remove("is-visible"); setTimeout(() => { toast.hidden = true; }, 220);
 });
-let savedTheme = "light"; try { savedTheme = localStorage.getItem(THEME_KEY) || document.documentElement.dataset.theme || "light"; } catch {}
-applyTheme(savedTheme, false); renderCalendar(); renderTasks(); consumeCompletionNotice();
+syncTopbarBackground(); renderCalendar(); renderTasks(); consumeCompletionNotice();
+let renderedLanguage = window.DoviaPrefs?.language?.() || "en";
+window.addEventListener("dovia:preferences-change", (event) => {
+  queueTopbarBackgroundSync();
+  const nextLanguage = event.detail?.language || window.DoviaPrefs?.language?.() || "en";
+  if (nextLanguage !== renderedLanguage) {
+    renderedLanguage = nextLanguage;
+    renderCalendar();
+    renderTasks();
+  }
+});
 window.addEventListener("pageshow", syncTasksFromStorage);
 window.addEventListener("storage", (event) => { if (event.key === STORAGE_KEY || event.key === COMPLETION_NOTICE_KEY || event.key === FOCUS_KEY) syncTasksFromStorage(); });
