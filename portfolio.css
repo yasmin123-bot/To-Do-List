@@ -1,5 +1,5 @@
 .portfolio-page { min-height: 100vh; background: var(--paper); }
-.portfolio-layout { display: grid; min-height: 100vh; grid-template-columns: 238px minmax(0, 1fr); }
+.portfolio-layout { display: grid; min-height: 100vh; grid-template-columns: minmax(0, 1fr); }
 .portfolio-sidebar { position: sticky; top: 0; display: flex; height: 100vh; flex-direction: column; padding: 26px 17px 20px; background: #073D32; color: #F4F1E8; }
 .portfolio-brand { display: flex; align-items: center; gap: 11px; padding: 2px 7px 27px; color: #F4F1E8; text-decoration: none; }
 .portfolio-brand img { width: 42px; height: 42px; padding: 0; border-radius: 12px; background: transparent; object-fit: contain; }
@@ -109,7 +109,7 @@ html[data-theme="dark"] .profile-hero { border-color: var(--line); background: #
 html[data-theme="dark"] .portfolio-nav__link.is-current { background: #D5F0E4; color: #073D32; }
 html[data-theme="dark"] .activity-day.is-today .activity-day__bar { background: #70C6A6; }
 @media (max-width: 1080px) {
-  .portfolio-layout { grid-template-columns: 210px minmax(0, 1fr); }
+  .portfolio-layout { grid-template-columns: minmax(0, 1fr); }
   .portfolio-content { width: min(100% - 42px, 1180px); }
   .portfolio-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .portfolio-topbar { padding-inline: 22px; }

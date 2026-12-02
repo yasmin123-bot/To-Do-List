@@ -54,7 +54,10 @@
   function paintProfile() {
     const name = readName();
     if (profileButton) {
-      profileButton.textContent = name || (window.DoviaPrefs?.t?.("Your name") || "Your name");
+      const profileName = profileButton.querySelector("[data-profile-name]");
+      const labelText = name || (window.DoviaPrefs?.t?.("Your name") || "Your name");
+      if (profileName) profileName.textContent = labelText;
+      else profileButton.textContent = labelText;
       const spokenName = name === "Your name" && window.DoviaPrefs?.language?.() === "ar" ? (window.DoviaPrefs?.t?.(name) || name) : name;
       const label = name ? `Edit profile for ${spokenName}` : "Set your name and character";
       profileButton.setAttribute("aria-label", window.DoviaPrefs?.t?.(label) || label);

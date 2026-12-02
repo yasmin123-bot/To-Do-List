@@ -1291,3 +1291,158 @@ html[dir="rtl"] .feature-gallery { margin-right: calc(50% - 50vw); margin-left: 
   .onboarding__preferences { gap: 2px; }
   .onboarding__preferences .preference-toggle { min-height: 29px; padding-inline: 6px; font-size: 8px; }
 }
+
+/* A compact, accessible side drawer keeps profile and display options together. */
+.more-trigger {
+  display: inline-flex;
+  width: 72px;
+  min-height: 88px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 5px;
+  border: 0;
+  border-radius: 4px;
+  background: #686868;
+  color: #F4F1E8;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+.more-trigger svg { width: 28px; height: 22px; flex: 0 0 auto; }
+.more-trigger svg circle { r: 2.5px; }
+.more-trigger:hover { background: #7A7A7A; }
+.more-trigger:active { transform: translateY(1px); }
+.more-trigger:focus-visible,
+.more-drawer button:focus-visible,
+.more-drawer a:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+.topbar__tools .more-trigger {
+  border: 0;
+  background: #686868;
+  color: #F4F1E8;
+}
+.topbar__tools .more-trigger:hover { background: #7A7A7A; }
+.focus-topbar__tools .more-trigger, .portfolio-topbar__actions .more-trigger { background: #686868; color: #F4F1E8; }
+.focus-topbar__tools .more-trigger:hover, .portfolio-topbar__actions .more-trigger:hover { background: #7A7A7A; }
+.more-drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: min(350px, calc(100vw - 40px));
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.more-drawer[open] { display: block; }
+.more-drawer::backdrop { background: rgb(3 31 26 / 48%); backdrop-filter: blur(2px); }
+.more-drawer__surface {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  padding: 23px 20px 24px;
+  overflow-y: auto;
+  border-inline-end: 1px solid var(--line);
+  background: #073D32;
+  color: #F4F1E8;
+  box-shadow: 18px 0 48px rgb(3 31 26 / 15%);
+  animation: more-drawer-enter 220ms cubic-bezier(.2,.75,.25,1) both;
+}
+.more-drawer__header { display: flex; min-height: 50px; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.more-drawer__brand { display: inline-flex; min-width: 0; align-items: center; gap: 10px; color: #F4F1E8; text-decoration: none; }
+.more-drawer__brand img { width: 42px; height: 42px; flex: 0 0 auto; object-fit: contain; }
+.more-drawer__brand > span { display: grid; min-width: 0; gap: 3px; }
+.more-drawer__brand strong { font-size: 15px; font-weight: 850; letter-spacing: 1.15px; }
+.more-drawer__brand small { color: #BBD8CB; font-size: 7px; font-weight: 700; letter-spacing: .35px; line-height: 1.3; }
+.more-drawer__close { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; transition: background 150ms ease, border-color 150ms ease; }
+.more-drawer__close:hover { border-color: var(--green); background: var(--green-pale); }
+.more-drawer__close svg { width: 17px; height: 17px; }
+.more-drawer__section-title { margin: 0 0 10px; color: #83A99A; font-size: 9px; font-weight: 850; letter-spacing: 1.5px; text-transform: uppercase; }
+.more-drawer__section-title--preferences { margin-top: 18px; }
+.more-drawer__nav { display: grid; gap: 7px; }
+.more-drawer__link {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  color: #C1D9CF;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+.more-drawer__link svg { width: 19px; height: 19px; flex: 0 0 auto; }
+.more-drawer__link:hover { border-color: rgb(213 240 228 / 18%); background: rgb(213 240 228 / 10%); color: #F4F1E8; }
+.more-drawer__link:active { transform: translateY(1px); }
+.more-drawer__link.is-current { border-color: transparent; background: #D5F0E4; color: #073D32; }
+.more-drawer__divider { height: 1px; margin-top: 19px; background: rgb(213 240 228 / 16%); }
+.more-drawer__profile {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  align-items: center;
+  gap: 11px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #F4F1E8;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: start;
+}
+.more-drawer__profile:hover { color: #D5F0E4; }
+.more-drawer__profile-icon { width: 19px; height: 19px; flex: 0 0 auto; color: #70C6A6; }
+.more-drawer__profile [data-profile-name] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.more-drawer__profile-arrow { margin-inline-start: auto; color: #9ACAB7; font-size: 14px; }
+.more-drawer__settings { margin-top: 12px; border-top: 1px solid rgb(213 240 228 / 16%); }
+.more-drawer__setting { display: flex; min-height: 54px; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid rgb(213 240 228 / 16%); color: #C1D9CF; font-size: 11px; font-weight: 700; }
+.more-drawer__setting .preference-toggle { min-height: 36px; }
+.more-drawer__setting .theme-toggle [data-theme-icon] { font-size: 14px; }
+.more-drawer__foot { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 18px; border-top: 1px solid rgb(213 240 228 / 16%); color: #BBD8CB; }
+.more-drawer__foot-mark { display: grid; width: 30px; height: 30px; flex: 0 0 auto; place-items: center; border: 1px solid rgb(112 198 166 / 43%); border-radius: 50%; color: #70C6A6; font-size: 13px; font-weight: 800; }
+.more-drawer__foot p { margin: 0; font-size: 9px; line-height: 1.55; }
+html[data-theme="light"] .more-drawer__surface { border-inline-end-color: var(--line); background: #E8F0E8; color: var(--ink); box-shadow: 18px 0 48px rgb(7 61 50 / 13%); }
+html[data-theme="light"] .more-drawer__brand { color: var(--ink); }
+html[data-theme="light"] .more-drawer__brand small, html[data-theme="light"] .more-drawer__section-title { color: var(--muted); }
+html[data-theme="light"] .more-drawer__close { background: #FBF9F3; color: var(--ink); }
+html[data-theme="light"] .more-drawer__link { color: var(--muted); }
+html[data-theme="light"] .more-drawer__link:hover { border-color: var(--line); background: #FBF9F3; color: var(--ink); }
+html[data-theme="light"] .more-drawer__link.is-current { background: var(--green); color: var(--button-text); }
+html[data-theme="light"] .more-drawer__divider { background: var(--line); }
+html[data-theme="light"] .more-drawer__settings, html[data-theme="light"] .more-drawer__setting, html[data-theme="light"] .more-drawer__foot { border-color: var(--line); }
+html[data-theme="light"] .more-drawer__profile { color: var(--ink); }
+html[data-theme="light"] .more-drawer__profile:hover { color: var(--green); }
+html[data-theme="light"] .more-drawer__profile-arrow, html[data-theme="light"] .more-drawer__setting { color: var(--muted); }
+html[data-theme="light"] .more-drawer__foot { color: var(--muted); }
+html[data-theme="light"] .more-drawer__foot-mark { border-color: rgb(7 61 50 / 24%); color: var(--green); }
+html[dir="rtl"] { --more-drawer-enter: 14px; }
+html[dir="ltr"] { --more-drawer-enter: -14px; }
+@keyframes more-drawer-enter { from { opacity: .7; translate: var(--more-drawer-enter, -14px) 0; } to { opacity: 1; translate: 0 0; } }
+@media (max-width: 460px) {
+  .more-trigger { width: 68px; min-height: 80px; font-size: 13px; }
+  .more-drawer { width: min(330px, calc(100vw - 32px)); }
+  .more-drawer__surface { padding: 20px 18px 22px; }
+  .more-drawer__setting .theme-toggle { width: auto; padding-inline: 10px; }
+  .more-drawer__setting .theme-toggle span { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .more-trigger, .more-drawer__close, .more-drawer__link { transition: none; }
+  .more-drawer__surface { animation: none; }
+}

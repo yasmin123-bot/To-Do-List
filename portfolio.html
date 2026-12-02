@@ -18,46 +18,23 @@
       } catch { document.documentElement.dataset.theme = "dark"; }
     </script>
     <link rel="icon" href="assets/dovia-logo-mark.png?v=20261202-logo" type="image/png" />
-    <link rel="stylesheet" href="style.css?v=20261202-locale-theme-r8" />
-    <link rel="stylesheet" href="portfolio.css?v=20261202-locale-theme-r8" />
-    <script src="preferences.js?v=20261202-locale-theme-r8" defer></script>
-    <script src="profile.js?v=20261203-locale-theme-r8" defer></script>
+    <link rel="stylesheet" href="style.css?v=20261203-more-r2" />
+    <link rel="stylesheet" href="portfolio.css?v=20261203-more-r2" />
+    <script src="preferences.js?v=20261203-more-r2" defer></script>
+    <script src="profile.js?v=20261203-more-r2" defer></script>
     <script src="portfolio.js?v=20261202-locale-theme-r8" defer></script>
+    <script src="more-menu.js?v=20261203-more-r2" defer></script>
   </head>
   <body class="portfolio-page">
     <div class="portfolio-layout">
-      <aside class="portfolio-sidebar" aria-label="DOVIA navigation">
-        <a class="portfolio-brand" href="./" aria-label="DOVIA home">
-          <img src="assets/dovia-logo-mark.png?v=20261202-logo" alt="" />
-          <span>DOVIA<small>Daily Organization • Vision • Intent • Action</small></span>
-        </a>
-        <p class="portfolio-nav-label">YOUR SPACE</p>
-        <nav class="portfolio-nav">
-          <a class="portfolio-nav__link is-current" href="portfolio.html" aria-current="page">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 13.5V20h6v-6.5H4Zm10 0V20h6v-6.5h-6ZM4 4v6.5h6V4H4Zm10 0v6.5h6V4h-6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
-            <span>My portfolio</span>
-          </a>
-          <a class="portfolio-nav__link" href="./#planner">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4.5h10M7 9h10M7 13.5h6M5 3h14a1 1 0 0 1 1 1v16H4V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            <span>My planner</span>
-          </a>
-        </nav>
-        <div class="portfolio-sidebar__foot">
-          <span class="portfolio-sidebar__leaf" aria-hidden="true">D</span>
-          <p>Small steps still<br />move you forward.</p>
-        </div>
-      </aside>
-
       <main class="portfolio-main" id="overview">
         <header class="portfolio-topbar">
           <div class="portfolio-breadcrumb"><span>PERSONAL SPACE</span><span aria-hidden="true">/</span><strong>MY PORTFOLIO</strong></div>
           <div class="portfolio-topbar__actions">
-            <div class="preference-controls" aria-label="Display preferences">
-              <button class="preference-toggle language-toggle" type="button" data-language-toggle>العربية</button>
-              <button class="preference-toggle theme-toggle" type="button" data-theme-toggle><span aria-hidden="true" data-theme-icon>☼</span><span data-theme-label>Light</span></button>
-            </div>
-            <a class="portfolio-planner-link" href="./#planner">Open planner <span aria-hidden="true">↗</span></a>
-            <button class="profile-button portfolio-edit" id="profileButton" type="button" aria-label="Edit your nickname and character">Edit profile</button>
+            <button class="more-trigger" type="button" data-more-open aria-haspopup="dialog" aria-controls="moreDrawer" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+              <span>More</span>
+            </button>
           </div>
         </header>
 
@@ -128,7 +105,7 @@
                 <strong id="todayProgressText">0 / 0</strong>
               </div>
               <p class="today-panel__message" id="todayMessage">A fresh page is waiting for you.</p>
-              <a class="text-link" href="./#planner">Continue in your planner <span aria-hidden="true">→</span></a>
+              <a class="text-link" href="./?v=20261203-more-r2#planner">Continue in your planner <span aria-hidden="true">→</span></a>
             </section>
           </div>
 
@@ -155,6 +132,34 @@
         </div>
       </main>
     </div>
+    <dialog class="more-drawer" id="moreDrawer" aria-labelledby="moreDrawerTitle">
+      <div class="more-drawer__surface">
+        <header class="more-drawer__header">
+          <a class="more-drawer__brand" href="./?v=20261203-more-r2" aria-label="DOVIA home">
+            <img src="assets/dovia-logo-mark.png?v=20261202-logo" alt="" />
+            <span><strong>DOVIA</strong><small>Daily Organization • Vision • Intent • Action</small></span>
+          </a>
+          <button class="more-drawer__close" type="button" data-more-close aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        </header>
+        <p class="more-drawer__section-title" id="moreDrawerTitle">YOUR SPACE</p>
+        <nav class="more-drawer__nav" aria-label="Your space">
+          <a class="more-drawer__link" href="portfolio.html?v=20261203-more-r2" data-more-navigation data-more-page="portfolio"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 13.5V20h6v-6.5H4Zm10 0V20h6v-6.5h-6ZM4 4v6.5h6V4H4Zm10 0v6.5h6V4h-6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>My portfolio</span></a>
+          <a class="more-drawer__link" href="./?v=20261203-more-r2#planner" data-more-navigation data-more-page="planner"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4.5h10M7 9h10M7 13.5h6M5 3h14a1 1 0 0 1 1 1v16H4V4a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>My planner</span></a>
+        </nav>
+        <div class="more-drawer__divider"></div>
+        <p class="more-drawer__section-title more-drawer__section-title--preferences">Preferences</p>
+        <button class="more-drawer__profile profile-button" id="profileButton" type="button" aria-label="Set your name and character">
+          <svg class="more-drawer__profile-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.3" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 20c.6-3.3 3-5 6.5-5s5.9 1.7 6.5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span data-profile-name>Your name</span><span class="more-drawer__profile-arrow" aria-hidden="true">↗</span>
+        </button>
+        <div class="more-drawer__settings">
+          <div class="more-drawer__setting"><span>Language</span><button class="preference-toggle language-toggle" type="button" data-language-toggle>العربية</button></div>
+          <div class="more-drawer__setting"><span>Appearance</span><button class="preference-toggle theme-toggle" type="button" data-theme-toggle><span aria-hidden="true" data-theme-icon>☼</span><span data-theme-label>Light</span></button></div>
+        </div>
+        <div class="more-drawer__foot"><span class="more-drawer__foot-mark" aria-hidden="true">D</span><p>Small steps still<br />move you forward.</p></div>
+      </div>
+    </dialog>
+
     <dialog class="name-dialog" id="nameDialog" aria-labelledby="nameDialogTitle">
       <form class="name-dialog__form" id="nameForm">
         <p class="eyebrow">A LITTLE PERSONAL TOUCH</p>
