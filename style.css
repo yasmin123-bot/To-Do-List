@@ -1294,40 +1294,45 @@ html[dir="rtl"] .feature-gallery { margin-right: calc(50% - 50vw); margin-left: 
 
 /* A compact, accessible side drawer keeps profile and display options together. */
 .more-trigger {
+  position: relative;
   display: inline-flex;
-  width: 72px;
-  min-height: 88px;
-  flex-direction: column;
+  width: auto;
+  min-height: 0;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  padding: 7px 5px;
+  padding: 9px 0;
   border: 0;
-  border-radius: 4px;
-  background: #686868;
-  color: #F4F1E8;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
   cursor: pointer;
   font: inherit;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
   white-space: nowrap;
-  transition: background-color 160ms ease, transform 160ms ease;
+  transition: color 150ms ease;
 }
-.more-trigger svg { width: 28px; height: 22px; flex: 0 0 auto; }
-.more-trigger svg circle { r: 2.5px; }
-.more-trigger:hover { background: #7A7A7A; }
-.more-trigger:active { transform: translateY(1px); }
+.more-trigger svg { display: none; }
+.more-trigger::after { position: absolute; right: 0; bottom: 2px; left: 0; height: 2px; border-radius: 2px; background: var(--clay); content: ""; transform: scaleX(0); transform-origin: left; transition: transform 150ms ease; }
+.more-trigger:hover,
+.more-trigger[aria-expanded="true"] { background: transparent; color: var(--green); }
+.more-trigger:hover::after,
+.more-trigger[aria-expanded="true"]::after { transform: scaleX(1); }
+.more-trigger:active { transform: none; }
 .more-trigger:focus-visible,
 .more-drawer button:focus-visible,
 .more-drawer a:focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
-.topbar__tools .more-trigger {
+.topbar__tools .more-trigger,
+.focus-topbar__tools .more-trigger,
+.portfolio-topbar__actions .more-trigger {
   border: 0;
-  background: #686868;
-  color: #F4F1E8;
+  background: transparent;
+  color: var(--muted);
 }
-.topbar__tools .more-trigger:hover { background: #7A7A7A; }
-.focus-topbar__tools .more-trigger, .portfolio-topbar__actions .more-trigger { background: #686868; color: #F4F1E8; }
-.focus-topbar__tools .more-trigger:hover, .portfolio-topbar__actions .more-trigger:hover { background: #7A7A7A; }
+.topbar__tools .more-trigger:hover,
+.focus-topbar__tools .more-trigger:hover,
+.portfolio-topbar__actions .more-trigger:hover { background: transparent; color: var(--green); }
 .more-drawer {
   position: fixed;
   inset-block: 0;
@@ -1436,7 +1441,7 @@ html[dir="rtl"] { --more-drawer-enter: 14px; }
 html[dir="ltr"] { --more-drawer-enter: -14px; }
 @keyframes more-drawer-enter { from { opacity: .7; translate: var(--more-drawer-enter, -14px) 0; } to { opacity: 1; translate: 0 0; } }
 @media (max-width: 460px) {
-  .more-trigger { width: 68px; min-height: 80px; font-size: 13px; }
+  .more-trigger { padding: 6px 0; font-size: 9px; }
   .more-drawer { width: min(330px, calc(100vw - 32px)); }
   .more-drawer__surface { padding: 20px 18px 22px; }
   .more-drawer__setting .theme-toggle { width: auto; padding-inline: 10px; }
